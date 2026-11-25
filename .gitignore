@@ -1,0 +1,27 @@
+# Büyük derleme çıktıları
+*.apk
+*.aab
+
+# Python
+sunucu/.venv/
+__pycache__/
+*.pyc
+
+# Flutter / Android
+uygulama/.dart_tool/
+uygulama/build/
+uygulama/android/.gradle/
+uygulama/.flutter-plugins
+uygulama/.flutter-plugins-dependencies
+uygulama/android/local.properties
+uygulama/android/key.properties
+*.jks
+*.keystore
+
+# Gizli bilgiler ve yerel veriler
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+.claude/settings.local.json

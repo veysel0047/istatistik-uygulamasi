@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "sunucu",
+      "runtimeExecutable": "C:\\Users\\KOLUMAN\\Desktop\\istatistik-uygulamasi\\sunucu\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--app-dir", "C:\\Users\\KOLUMAN\\Desktop\\istatistik-uygulamasi\\sunucu"],
+      "port": 8000
+    },
+    {
+      "name": "uygulama-web",
+      "runtimeExecutable": "C:\\Users\\KOLUMAN\\dev\\flutter\\bin\\flutter.bat",
+      "runtimeArgs": ["run", "-d", "web-server", "--web-port", "8080", "--target", "C:\\Users\\KOLUMAN\\Desktop\\istatistik-uygulamasi\\uygulama\\lib\\main.dart"],
+      "port": 8080
+    }
+  ]
+}
