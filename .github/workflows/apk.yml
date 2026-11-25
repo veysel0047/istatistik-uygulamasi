@@ -1,0 +1,45 @@
+name: APK derle
+
+on:
+  push:
+    branches: [main]
+    paths: ['uygulama/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: uygulama
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      # Bilgisayardaki debug anahtarı secret olarak eklenmişse onu kullan;
+      # böylece telefondaki uygulama silinmeden güncellenebilir.
+      - name: İmza anahtarını yükle
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        if: env.KS != ''
+        run: mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore
+      - run: flutter pub get
+      - run: flutter test
+      - name: APK derle
+        run: flutter build apk --release --dart-define=SUNUCU_ADRESI=${{ vars.SUNUCU_ADRESI || 'https://istatistik-sunucu.onrender.com' }}
+      - name: Sürüm olarak yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk Istatistik.apk
+          gh release delete son --yes --cleanup-tag || true
+          gh release create son Istatistik.apk --title "Son sürüm" --notes "Commit: ${GITHUB_SHA::7}" --target "$GITHUB_SHA"
