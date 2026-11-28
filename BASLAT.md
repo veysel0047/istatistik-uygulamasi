@@ -63,6 +63,6 @@ cd C:\Users\KOLUMAN\Desktop\istatistik-uygulamasi\uygulama; flutter test
 ## Bulut (bilgisayar kapalıyken)
 
 - **Sunucu**: Render'da `render.yaml` ile çalışır → `https://istatistik-sunucu.onrender.com` (ücretsiz planda 15 dk boşta kalınca uyur, ilk istek ~1 dk sürebilir).
-- **APK**: `main`'e her `uygulama/` değişikliğinde GitHub Actions derler; GitHub → Releases → "Son sürüm" → `Istatistik.apk`.
+- **APK**: `main`e her `uygulama/` değişikliğinde GitHub Actions derler. Uygulama açılışta yeni sürümü kendisi sorar; elle indirmek için: https://github.com/veysel0047/istatistik-uygulamasi/releases/download/son/Istatistik.apk
 - Sunucu adresi farklıysa GitHub → Settings → Variables → `SUNUCU_ADRESI` değişkenini ayarla.
 - Görev vermek: telefonda Claude uygulaması → Code → bu depo.

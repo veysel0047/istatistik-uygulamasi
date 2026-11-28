@@ -35,7 +35,7 @@ jobs:
       - run: flutter pub get
       - run: flutter test
       - name: APK derle
-        run: flutter build apk --release --dart-define=SUNUCU_ADRESI=${{ vars.SUNUCU_ADRESI || 'https://istatistik-sunucu.onrender.com' }}
+        run: flutter build apk --release --dart-define=SURUM=${GITHUB_SHA::7} --dart-define=SUNUCU_ADRESI=${{ vars.SUNUCU_ADRESI || 'https://istatistik-sunucu.onrender.com' }}
       - name: Sürüm olarak yayınla
         env:
           GH_TOKEN: ${{ github.token }}

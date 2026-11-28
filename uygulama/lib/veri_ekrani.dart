@@ -5,6 +5,7 @@ import 'analiz_ekrani.dart';
 import 'api.dart';
 import 'main.dart';
 import 'elle_giris_ekrani.dart';
+import 'guncelleme.dart';
 
 /// Ana ekran: verileri elle gir veya dosyadan yükle.
 class VeriEkrani extends StatefulWidget {
@@ -17,6 +18,12 @@ class VeriEkrani extends StatefulWidget {
 class _VeriEkraniState extends State<VeriEkrani> {
   final Map<String, List<dynamic>> veri = {};
   bool yukleniyor = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => Guncelleme.kontrolEt(context));
+  }
 
   void _mesaj(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
