@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'analiz_ekrani.dart';
 import 'api.dart';
+import 'main.dart';
 import 'elle_giris_ekrani.dart';
 
 /// Ana ekran: verileri elle gir veya dosyadan yükle.
@@ -87,6 +88,7 @@ class _VeriEkraniState extends State<VeriEkrani> {
           if (veri.isNotEmpty)
             IconButton(
                 tooltip: 'Tümünü sil', icon: const Icon(Icons.delete_sweep), onPressed: () => setState(veri.clear)),
+          const TemaDugmesi(),
           IconButton(tooltip: 'Sunucu ayarı', icon: const Icon(Icons.settings), onPressed: _ayarlar),
         ],
       ),
