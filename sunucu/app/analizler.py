@@ -51,6 +51,29 @@ def _sayisal(veri: dict[str, list], sutun: str) -> np.ndarray:
     return seri.to_numpy(dtype=float)
 
 
+def _cerceve(veri: dict[str, list], sutunlar: dict[str, str], *, en_az: int, yetersiz: str,
+             sayisal: bool = True) -> pd.DataFrame:
+    """Birden çok sütunu satır satır eşleştirip eksik satırları atar.
+
+    sutunlar: {tablodaki ad: kullanıcının sütun adı}. Sütun yoksa veya sütun uzunlukları
+    farklıysa anlaşılır hata verir; kalan satır sayısı en_az'dan azsa `yetersiz` mesajını verir.
+    """
+    for sutun in sutunlar.values():
+        if sutun not in veri:
+            raise AnalizHatasi(f"'{sutun}' sütunu bulunamadı")
+    uzunluklar = {s: len(veri[s]) for s in sutunlar.values()}
+    if len(set(uzunluklar.values())) > 1:
+        ayrinti = ", ".join(f"{s}: {n}" for s, n in uzunluklar.items())
+        raise AnalizHatasi(f"Sütunlardaki değer sayıları eşit olmalı ({ayrinti})")
+    df = pd.DataFrame({ad: veri[s] for ad, s in sutunlar.items()})
+    if sayisal:
+        df = df.apply(pd.to_numeric, errors="coerce")
+    df = df.dropna()
+    if len(df) < en_az:
+        raise AnalizHatasi(yetersiz)
+    return df
+
+
 def _f(x) -> float | None:
     if x is None:
         return None
@@ -133,9 +156,8 @@ def t_bagimsiz(veri, sutun1: str, sutun2: str):
         [{"ad": "sutun1", "tur": "sutun", "baslik": "Önce"},
          {"ad": "sutun2", "tur": "sutun", "baslik": "Sonra"}])
 def t_eslestirilmis(veri, sutun1: str, sutun2: str):
-    df = pd.DataFrame({"a": veri.get(sutun1), "b": veri.get(sutun2)}).apply(pd.to_numeric, errors="coerce").dropna()
-    if len(df) < 2:
-        raise AnalizHatasi("En az 2 eksiksiz eşleştirilmiş satır gerekli")
+    df = _cerceve(veri, {"a": sutun1, "b": sutun2}, en_az=2,
+                  yetersiz="En az 2 eksiksiz eşleştirilmiş satır gerekli")
     t, p = stats.ttest_rel(df["a"], df["b"])
     return {"t": _f(t), "sd": len(df) - 1, "p": _f(p), "ortalama_fark": _f((df["a"] - df["b"]).mean()), "yorum": _yorum(p)}
 
@@ -157,7 +179,8 @@ def anova(veri, sutunlar: list[str]):
         [{"ad": "sutun1", "tur": "sutun", "baslik": "1. değişken"},
          {"ad": "sutun2", "tur": "sutun", "baslik": "2. değişken"}])
 def ki_kare(veri, sutun1: str, sutun2: str):
-    df = pd.DataFrame({"a": veri.get(sutun1), "b": veri.get(sutun2)}).dropna()
+    df = _cerceve(veri, {"a": sutun1, "b": sutun2}, en_az=2, sayisal=False,
+                  yetersiz="En az 2 eksiksiz satır gerekli")
     tablo = pd.crosstab(df["a"].astype(str), df["b"].astype(str))
     if tablo.shape[0] < 2 or tablo.shape[1] < 2:
         raise AnalizHatasi("Her değişkende en az 2 farklı kategori olmalı")
@@ -175,9 +198,7 @@ def ki_kare(veri, sutun1: str, sutun2: str):
         [{"ad": "x", "tur": "sutun", "baslik": "X"}, {"ad": "y", "tur": "sutun", "baslik": "Y"},
          {"ad": "yontem", "tur": "secim", "baslik": "Yöntem", "secenekler": ["pearson", "spearman"]}])
 def korelasyon(veri, x: str, y: str, yontem: str = "pearson"):
-    df = pd.DataFrame({"x": veri.get(x), "y": veri.get(y)}).apply(pd.to_numeric, errors="coerce").dropna()
-    if len(df) < 3:
-        raise AnalizHatasi("En az 3 eksiksiz satır gerekli")
+    df = _cerceve(veri, {"x": x, "y": y}, en_az=3, yetersiz="En az 3 eksiksiz satır gerekli")
     r, p = (stats.spearmanr if yontem == "spearman" else stats.pearsonr)(df["x"], df["y"])
     return {"r": _f(r), "p": _f(p), "n": len(df), "yontem": yontem, "yorum": _yorum(p)}
 
@@ -187,9 +208,8 @@ def korelasyon(veri, x: str, y: str, yontem: str = "pearson"):
         [{"ad": "y", "tur": "sutun", "baslik": "Bağımlı (Y)"},
          {"ad": "x", "tur": "sutunlar", "baslik": "Bağımsız (X)"}])
 def regresyon(veri, y: str, x: list[str]):
-    df = pd.DataFrame({k: veri.get(k) for k in [y, *x]}).apply(pd.to_numeric, errors="coerce").dropna()
-    if len(df) < len(x) + 2:
-        raise AnalizHatasi("Bu kadar değişken için yeterli satır yok")
+    df = _cerceve(veri, {k: k for k in [y, *x]}, en_az=len(x) + 2,
+                  yetersiz="Bu kadar değişken için yeterli satır yok")
     model = sm.OLS(df[y], sm.add_constant(df[x])).fit()
     return {
         "katsayilar": [{"degisken": k, "katsayi": _f(model.params[k]), "std_hata": _f(model.bse[k]),
@@ -228,9 +248,7 @@ def kutu(veri, sutunlar: list[str]):
 @analiz("sacilim", "Saçılım grafiği", "İki değişkeni noktalar ve regresyon doğrusuyla gösterir.",
         [{"ad": "x", "tur": "sutun", "baslik": "X"}, {"ad": "y", "tur": "sutun", "baslik": "Y"}])
 def sacilim(veri, x: str, y: str):
-    df = pd.DataFrame({"x": veri.get(x), "y": veri.get(y)}).apply(pd.to_numeric, errors="coerce").dropna()
-    if len(df) < 2:
-        raise AnalizHatasi("En az 2 eksiksiz satır gerekli")
+    df = _cerceve(veri, {"x": x, "y": y}, en_az=2, yetersiz="En az 2 eksiksiz satır gerekli")
     egim, kesisim = np.polyfit(df["x"], df["y"], 1)
     return {"grafik": "sacilim", "noktalar": df[["x", "y"]].round(6).values.tolist(),
             "egim": _f(egim), "kesisim": _f(kesisim)}

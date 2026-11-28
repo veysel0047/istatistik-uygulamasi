@@ -70,6 +70,27 @@ def test_hatalar_anlasilir():
     assert c.post("/analiz/olmayan", json={"veri": {}}).status_code == 404
 
 
+@pytest.mark.parametrize("ad, parametreler, eksik", [
+    ("t_tek", {"sutun": "YOK", "mu": 1}, "YOK"),
+    ("t_eslestirilmis", {"sutun1": "a", "sutun2": "YOK"}, "YOK"),
+    ("ki_kare", {"sutun1": "cinsiyet", "sutun2": "YOK"}, "YOK"),
+    ("korelasyon", {"x": "boy", "y": "YOK", "yontem": "pearson"}, "YOK"),
+    ("regresyon", {"y": "kilo", "x": ["boy", "YOK"]}, "YOK"),
+    ("sacilim", {"x": "YOK", "y": "kilo"}, "YOK"),
+])
+def test_eksik_sutun_adini_soyler(ad, parametreler, eksik):
+    r = c.post(f"/analiz/{ad}", json={"veri": VERI, "parametreler": parametreler})
+    assert r.status_code == 400
+    assert r.json()["detail"] == f"'{eksik}' sütunu bulunamadı"
+
+
+def test_farkli_uzunluktaki_sutunlar_anlasilir_hata():
+    # a: 8 değer, boy: 10 değer
+    r = c.post("/analiz/korelasyon", json={"veri": VERI, "parametreler": {"x": "a", "y": "boy"}})
+    assert r.status_code == 400
+    assert r.json()["detail"] == "Sütunlardaki değer sayıları eşit olmalı (a: 8, boy: 10)"
+
+
 def test_csv_noktali_virgul():
     csv = "boy;kilo\n170;70\n180;80\n".encode()
     r = c.post("/dosya", files={"dosya": ("v.csv", csv, "text/csv")})
