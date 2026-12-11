@@ -46,31 +46,7 @@ class Api {
     }
   }
 
-  static Future<List<Map<String, dynamic>>>? _katalog;
-
-  /// Analiz listesi, uygulama açık kaldıkça bir kez çekilir. Hata olursa bir sonraki çağrı yeniden dener.
-  static Future<List<Map<String, dynamic>>> katalog({bool yenile = false}) {
-    if (yenile) _katalog = null;
-    return _katalog ??= analizler()..catchError((Object _) {
-      _katalog = null;
-      return <Map<String, dynamic>>[];
-    });
-  }
-
-  static Future<List<Map<String, dynamic>>> analizler() => _dene(() async {
-        final r = await http.get(_u('/analizler'));
-        return (_coz(r) as List).cast<Map<String, dynamic>>();
-      });
-
-  static Future<Map<String, dynamic>> analiz(
-          String ad, Map<String, List<dynamic>> veri, Map<String, dynamic> parametreler) =>
-      _dene(() async {
-        final r = await http.post(_u('/analiz/$ad'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'veri': veri, 'parametreler': parametreler}));
-        return (_coz(r) as Map<String, dynamic>)['sonuc'] as Map<String, dynamic>;
-      });
-
+  // Analizler artık telefonda hesaplanır (cekirdek/hesap); sunucu yalnız Excel okumak için kullanılır.
   static Future<Map<String, List<dynamic>>> dosyaYukle(String ad, List<int> baytlar) => _dene(() async {
         final istek = http.MultipartRequest('POST', _u('/dosya'))
           ..files.add(http.MultipartFile.fromBytes('dosya', baytlar, filename: ad));

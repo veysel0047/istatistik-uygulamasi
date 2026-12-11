@@ -1,10 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'api.dart';
 import 'cekirdek/ayarlar/tercihler.dart';
+import 'cekirdek/bilesenler/bolum_basligi.dart';
 import 'cekirdek/bilesenler/durumlar.dart';
 import 'cekirdek/depolama/veri_deposu.dart';
+import 'cekirdek/hesap/analizler.dart';
+import 'cekirdek/tasarim/tokenlar.dart';
 import 'kabuk.dart';
 import 'sonuc_ekrani.dart';
 
@@ -16,6 +18,18 @@ IconData analizIkonu(String ad) => switch (ad) {
       'tanimlayici' => Icons.table_chart,
       _ => Icons.science,
     };
+
+/// Aramada büyük/küçük harf ve Türkçe karakter farkını yok sayar ("İLİŞKİ" ~ "iliski").
+String sadelestir(String s) => s
+    .replaceAll('İ', 'i')
+    .replaceAll('I', 'ı')
+    .toLowerCase()
+    .replaceAll('ı', 'i')
+    .replaceAll('ş', 's')
+    .replaceAll('ğ', 'g')
+    .replaceAll('ü', 'u')
+    .replaceAll('ö', 'o')
+    .replaceAll('ç', 'c');
 
 /// Analiz formunu açar. Veri yoksa açmaz, Veri sekmesine götüren bir uyarı gösterir.
 void analizAc(BuildContext context, Map<String, dynamic> tanim) {
@@ -32,23 +46,17 @@ void analizAc(BuildContext context, Map<String, dynamic> tanim) {
   Navigator.push(context, MaterialPageRoute(builder: (_) => AnalizFormu(tanim: tanim, veri: veri)));
 }
 
-/// Adı bilinen analizi açar (favoriler, son kullanılanlar, arama). Tanımı sunucunun listesinden alır.
-Future<void> analizAcAdla(BuildContext context, String ad) async {
-  final mesajci = ScaffoldMessenger.of(context);
-  try {
-    final tanim = (await Api.katalog()).where((a) => a['ad'] == ad).firstOrNull;
-    if (!context.mounted) return;
-    if (tanim == null) {
-      mesajci.showSnackBar(const SnackBar(content: Text('Bu analiz sunucuda artık yok')));
-    } else {
-      analizAc(context, tanim);
-    }
-  } catch (e) {
-    mesajci.showSnackBar(SnackBar(content: Text(e.toString())));
+/// Adı bilinen analizi açar (favoriler, son kullanılanlar, arama).
+void analizAcAdla(BuildContext context, String ad) {
+  final tanim = yerelKatalog.where((a) => a['ad'] == ad).firstOrNull;
+  if (tanim == null) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bu analiz artık yok')));
+  } else {
+    analizAc(context, tanim);
   }
 }
 
-/// Sunucudaki analiz listesini gösterir. Sunucuya yeni analiz eklenince burada kendiliğinden çıkar.
+/// Analizleri kategorilere ayrılmış, aranabilir liste olarak gösterir. Hesaplar telefonda yapılır.
 /// [yalniz] verilirse yalnız o analizler listelenir (ör. Grafik Stüdyosu).
 class AnalizListesi extends StatefulWidget {
   final String baslik;
@@ -60,61 +68,71 @@ class AnalizListesi extends StatefulWidget {
 }
 
 class _AnalizListesiState extends State<AnalizListesi> {
-  late Future<List<Map<String, dynamic>>> _liste = Api.katalog();
+  String _arama = '';
 
   @override
   Widget build(BuildContext context) {
+    final q = sadelestir(_arama.trim());
+    final liste = [
+      for (final a in yerelKatalog)
+        if ((widget.yalniz?.contains(a['ad']) ?? true) &&
+            (q.isEmpty || sadelestir('${a['baslik']} ${a['aciklama']} ${a['kategori']}').contains(q)))
+          a,
+    ];
+    final kategoriler = {for (final a in liste) a['kategori'] as String};
     return Scaffold(
       appBar: AppBar(title: Text(widget.baslik)),
-      body: FutureBuilder(
-        future: _liste,
-        builder: (context, snap) {
-          if (snap.hasError) {
-            return HataDurumu(
-              mesaj: snap.error.toString(),
-              yenidenDene: () => setState(() => _liste = Api.katalog(yenile: true)),
-            );
-          }
-          if (!snap.hasData) return Iskelet.liste();
-          final liste = [
-            for (final a in snap.data!)
-              if (widget.yalniz?.contains(a['ad']) ?? true) a,
-          ];
-          return ListenableBuilder(
-            listenable: Tercihler.ornek,
-            builder: (context, _) => ListView.builder(
-              padding: const EdgeInsets.only(bottom: 88),
-              itemCount: liste.length,
-              itemBuilder: (_, i) {
-                final a = liste[i];
-                final ad = a['ad'] as String, baslik = a['baslik'] as String;
-                final favori = Tercihler.ornek.favoriMi(ad);
-                return ListTile(
-                  leading: Icon(analizIkonu(ad)),
-                  title: Text(baslik),
-                  subtitle: Text(a['aciklama'] as String),
-                  trailing: IconButton(
-                    tooltip: favori ? 'Favorilerden çıkar' : 'Favorilere ekle',
-                    isSelected: favori,
-                    icon: const Icon(Icons.star_outline_rounded),
-                    selectedIcon: Icon(Icons.star_rounded, color: Theme.of(context).colorScheme.tertiary),
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      Tercihler.ornek.favoriDegistir(ad, baslik);
-                    },
-                  ),
-                  onTap: () => analizAc(context, a),
-                );
-              },
+      body: ListenableBuilder(
+        listenable: Tercihler.ornek,
+        builder: (context, _) => ListView(padding: const EdgeInsets.only(bottom: 88), children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Bosluk.l, Bosluk.xs, Bosluk.l, Bosluk.s),
+            child: TextField(
+              decoration: const InputDecoration(hintText: 'Bu listede ara', prefixIcon: Icon(Icons.search)),
+              onChanged: (v) => setState(() => _arama = v),
             ),
-          );
+          ),
+          if (liste.isEmpty)
+            const BosDurum(ikon: Icons.search_off, baslik: 'Sonuç yok', aciklama: 'Başka bir sözcükle dene.'),
+          for (final k in kategoriler) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Bosluk.l, Bosluk.l, Bosluk.l, Bosluk.xs),
+              child: BolumBasligi(_buyukHarf(k)),
+            ),
+            for (final a in liste)
+              if (a['kategori'] == k) _satir(context, a),
+          ],
+        ]),
+      ),
+    );
+  }
+
+  // Dart'ın toUpperCase'i Türkçe i/İ'yi bilmez.
+  static String _buyukHarf(String s) => s.replaceAll('i', 'İ').toUpperCase();
+
+  Widget _satir(BuildContext context, Map<String, dynamic> a) {
+    final ad = a['ad'] as String, baslik = a['baslik'] as String;
+    final favori = Tercihler.ornek.favoriMi(ad);
+    return ListTile(
+      leading: Icon(analizIkonu(ad)),
+      title: Text(baslik),
+      subtitle: Text(a['aciklama'] as String),
+      trailing: IconButton(
+        tooltip: favori ? 'Favorilerden çıkar' : 'Favorilere ekle',
+        isSelected: favori,
+        icon: const Icon(Icons.star_outline_rounded),
+        selectedIcon: Icon(Icons.star_rounded, color: Theme.of(context).colorScheme.tertiary),
+        onPressed: () {
+          HapticFeedback.selectionClick();
+          Tercihler.ornek.favoriDegistir(ad, baslik);
         },
       ),
+      onTap: () => analizAc(context, a),
     );
   }
 }
 
-/// Analizin parametrelerini, sunucudan gelen tanıma göre otomatik oluşturulan formla sorar.
+/// Analizin parametrelerini, analiz tanımına göre otomatik oluşturulan formla sorar.
 class AnalizFormu extends StatefulWidget {
   final Map<String, dynamic> tanim;
   final Map<String, List<dynamic>> veri;
@@ -126,7 +144,6 @@ class AnalizFormu extends StatefulWidget {
 
 class _AnalizFormuState extends State<AnalizFormu> {
   final Map<String, dynamic> degerler = {};
-  bool calisiyor = false;
 
   List<Map<String, dynamic>> get parametreler =>
       (widget.tanim['parametreler'] as List).cast<Map<String, dynamic>>();
@@ -144,13 +161,15 @@ class _AnalizFormuState extends State<AnalizFormu> {
           degerler[p['ad']] = <String>[];
         case 'secim':
           degerler[p['ad']] = (p['secenekler'] as List).first;
+        case 'alfa':
+          degerler[p['ad']] = 0.05;
         case 'sayi':
           degerler[p['ad']] = p['ad'] == 'kutu_sayisi' ? 10 : 0;
       }
     }
   }
 
-  Future<void> _calistir() async {
+  void _calistir() {
     for (final p in parametreler) {
       if (p['tur'] == 'sutunlar' && (degerler[p['ad']] as List).isEmpty) {
         ScaffoldMessenger.of(context)
@@ -159,20 +178,16 @@ class _AnalizFormuState extends State<AnalizFormu> {
       }
     }
     HapticFeedback.lightImpact();
-    setState(() => calisiyor = true);
+    final ad = widget.tanim['ad'] as String, baslik = widget.tanim['baslik'] as String;
+    final Map<String, dynamic> sonuc;
     try {
-      final sonuc = await Api.analiz(widget.tanim['ad'] as String, widget.veri, degerler);
-      Tercihler.ornek.kullanildi(widget.tanim['ad'] as String, widget.tanim['baslik'] as String);
-      if (!mounted) return;
-      Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (_) => SonucEkrani(baslik: widget.tanim['baslik'] as String, sonuc: sonuc)));
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
-    } finally {
-      if (mounted) setState(() => calisiyor = false);
+      sonuc = hesapla(ad, widget.veri, degerler);
+    } on AnalizHatasi catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.mesaj)));
+      return;
     }
+    Tercihler.ornek.kullanildi(ad, baslik);
+    Navigator.push(context, MaterialPageRoute(builder: (_) => SonucEkrani(baslik: baslik, sonuc: sonuc)));
   }
 
   Widget _alan(Map<String, dynamic> p) {
@@ -207,6 +222,15 @@ class _AnalizFormuState extends State<AnalizFormu> {
           items: [for (final s in (p['secenekler'] as List).cast<String>()) DropdownMenuItem(value: s, child: Text(s))],
           onChanged: (v) => setState(() => degerler[ad] = v),
         );
+      case 'alfa':
+        return InputDecorator(
+          decoration: InputDecoration(labelText: baslik, border: InputBorder.none),
+          child: SegmentedButton<double>(
+            segments: [for (final a in alfaSecenekleri) ButtonSegment(value: a, label: Text('$a'))],
+            selected: {degerler[ad] as double},
+            onSelectionChanged: (s) => setState(() => degerler[ad] = s.first),
+          ),
+        );
       default:
         return TextFormField(
           initialValue: '${degerler[ad]}',
@@ -226,12 +250,14 @@ class _AnalizFormuState extends State<AnalizFormu> {
         const SizedBox(height: 16),
         for (final p in parametreler) Padding(padding: const EdgeInsets.only(bottom: 16), child: _alan(p)),
         FilledButton.icon(
-          onPressed: calisiyor ? null : _calistir,
-          icon: calisiyor
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.play_arrow),
+          onPressed: _calistir,
+          icon: const Icon(Icons.play_arrow),
           label: const Text('Hesapla'),
         ),
+        const SizedBox(height: Bosluk.s),
+        Text('Hesap bu cihazda yapılır; veri hiçbir yere gönderilmez.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ]),
     );
   }

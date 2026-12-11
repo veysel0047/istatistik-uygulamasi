@@ -183,7 +183,12 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
 - **Riskler:** mevcut "Verilerim" akışının bozulması → Veri sekmesi olarak aynen taşınır.
 - **Test:** telefon (390×844) ve tablet (1024×768) boyutlarında widget testleri; sıralama ve sabitlemenin uygulama yeniden açılınca korunması.
 
-### Aşama 4 — Mevcut modüllerin yeniden tasarımı + hesaplama katmanı
+### Aşama 4 — Mevcut modüllerin yeniden tasarımı + hesaplama katmanı (4a–4c ✅ 11.12.2026, 4d bekliyor)
+- **Yapılan 4a:** `cekirdek/hesap/dagilimlar.dart` (log-gama, tamamlanmamış beta/gama, normal, t, F, χ²) ve `cekirdek/hesap/analizler.dart` (12 analizin Dart karşılığı, sunucuyla aynı girdi/çıktı). `test/hesap/referans_uret.py` sunucunun kendi kodundan 44 durum + 34 dağılım değeri üretir; `test/hesap/hesap_test.dart` göreli 1e-8 toleransla karşılaştırır (hepsi geçiyor; bir sabit bozulunca testlerin kırıldığı da denendi). Shapiro-Wilk scipy 1.18'in Python uygulamasıyla aynı adımlarla yazıldı.
+- **Yapılan 4b:** Analiz Merkezi artık sunucu istemez: kategoriler (Betimsel, Hipotez testleri, İlişki ve regresyon, Grafikler), liste içi arama, favoriler, hipotez testlerinde α seçimi (0.01 / 0.05 / 0.1). Form "Hesap bu cihazda yapılır" notunu gösterir.
+- **Yapılan 4c:** veriler cihaza kaydedilir (`VeriDeposu`, SharedPreferences); sütun silme ve "Tümünü sil" için "Geri al"; CSV telefonda okunur (`cekirdek/depolama/csv_okuyucu.dart`: ayırıcı tespiti, tırnak, BOM, ondalık virgül). Excel hâlâ sunucuda okunur ama **göndermeden önce izin sorulur**.
+- **Kaldırılan:** `Api.katalog/analizler/analiz` (kullanılmıyor). Sunucunun `/analiz` uç noktaları duruyor; gerekirse geri bağlanır.
+- **Bilinen sınır:** regresyonda bağımsız değişkenler doğrusal bağımlıysa statsmodels sözde-ters ile sonuç verir, telefon anlaşılır hata verir. Veri SharedPreferences'ta (web'de ~5 MB sınırı).
 - **4a Hesaplama motoru (K1 onaylanırsa):** `cekirdek/hesap/*` — mevcut 12 analizin saf Dart karşılığı (t, F, χ² dağılımları dahil). Analiz Merkezi önce telefonda hesaplar; sunucu yedek ve ağır işler için kalır.
 - **4b Analiz Merkezi:** kategorili liste, arama, favoriler; form ve sonuç ekranı yeni bileşenlerle; α parametresi.
 - **4c Veri Yönetim Merkezi:** mevcut veri ekranı + elle giriş yeni tasarımla; **veriler kalıcı olur** (veri setleri cihazda saklanır).

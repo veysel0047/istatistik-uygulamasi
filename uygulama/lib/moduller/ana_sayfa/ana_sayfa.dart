@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../analiz_ekrani.dart';
-import '../../api.dart';
 import '../../cekirdek/ayarlar/tercihler.dart';
+import '../../cekirdek/hesap/analizler.dart';
 import '../../cekirdek/bilesenler/bolum_basligi.dart';
 import '../../cekirdek/bilesenler/modul_karti.dart';
 import '../../cekirdek/tasarim/tokenlar.dart';
@@ -160,20 +160,11 @@ class _Baslik extends StatelessWidget {
   }
 }
 
-/// Modülleri ve analizleri arar. Analiz listesi sunucudan bir kez çekilir; yoksa yalnız modüller aranır.
+/// Modülleri ve analizleri arar.
 class _Arama extends StatelessWidget {
   const _Arama();
 
-  static String _sade(String s) => s
-      .replaceAll('İ', 'i')
-      .replaceAll('I', 'ı')
-      .toLowerCase()
-      .replaceAll('ı', 'i')
-      .replaceAll('ş', 's')
-      .replaceAll('ğ', 'g')
-      .replaceAll('ü', 'u')
-      .replaceAll('ö', 'o')
-      .replaceAll('ç', 'c');
+  static String _sade(String s) => sadelestir(s);
 
   @override
   Widget build(BuildContext context) {
@@ -181,23 +172,17 @@ class _Arama extends StatelessWidget {
       barHintText: 'Analiz veya modül ara',
       barElevation: const WidgetStatePropertyAll(0),
       barBackgroundColor: WidgetStatePropertyAll(Theme.of(context).colorScheme.surfaceContainer),
-      suggestionsBuilder: (context, kontrol) async {
+      suggestionsBuilder: (context, kontrol) {
         final q = _sade(kontrol.text.trim());
         final tercih = Tercihler.ornek;
         final modulSonuc = [
           for (final m in moduller)
             if (!tercih.gizliModuller.contains(m.kimlik) && (q.isEmpty || _sade('${m.ad} ${m.aciklama}').contains(q))) m,
         ];
-        List<Map<String, dynamic>> analizSonuc = [];
-        try {
-          analizSonuc = [
-            for (final a in await Api.katalog())
-              if (q.isEmpty || _sade('${a['baslik']} ${a['aciklama']}').contains(q)) a,
-          ];
-        } catch (_) {
-          // Sunucuya ulaşılamıyorsa yalnız modüller gösterilir.
-        }
-        if (!context.mounted) return const [];
+        final analizSonuc = [
+          for (final a in yerelKatalog)
+            if (q.isEmpty || _sade('${a['baslik']} ${a['aciklama']}').contains(q)) a,
+        ];
         void ac(VoidCallback f) {
           kontrol.closeView(null);
           f();

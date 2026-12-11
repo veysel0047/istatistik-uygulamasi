@@ -35,7 +35,6 @@ class _AyarlarEkraniState extends State<AyarlarEkrani> {
     );
     if (tamam == true) {
       await Api.kaydet(k.text);
-      Api.katalog(yenile: true).ignore(); // yeni sunucunun analiz listesi
       if (mounted) setState(() {});
     }
     k.dispose();
@@ -77,7 +76,8 @@ class _AyarlarEkraniState extends State<AyarlarEkrani> {
           child: ListTile(
             leading: const Icon(Icons.dns_outlined),
             title: const Text('Sunucu adresi'),
-            subtitle: Text(Api.adres),
+            subtitle: Text('${Api.adres}\nYalnız Excel dosyası okumak için, sorulduğunda kullanılır.'),
+            isThreeLine: true,
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _sunucuAdresi(context),
           ),

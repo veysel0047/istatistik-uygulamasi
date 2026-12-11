@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
 import 'cekirdek/bilesenler/durumlar.dart';
+import 'cekirdek/depolama/csv_okuyucu.dart';
 import 'cekirdek/depolama/veri_deposu.dart';
 import 'elle_giris_ekrani.dart';
 import 'kabuk.dart';
@@ -27,8 +30,8 @@ Future<void> elleGir(BuildContext context, [String? mevcutAd]) async {
   _depo.sutunYaz(ad, degerler, eskiAd: mevcutAd);
 }
 
-/// CSV/Excel seçtirir, sunucuda okutur, sütunları veri setine ekler.
-/// [yukleniyor] düğmelerin bekleme durumunu göstermesi içindir.
+/// CSV/Excel seçtirir ve sütunları veri setine ekler. CSV telefonda okunur; Excel'i okumak için
+/// dosya, kullanıcı onay verirse sunucuya gönderilir. [yukleniyor] düğmelerin bekleme durumu içindir.
 Future<void> dosyadanYukle(BuildContext context, {ValueNotifier<bool>? yukleniyor}) async {
   final mesajci = ScaffoldMessenger.of(context);
   final dosya = await FilePicker.pickFile(
@@ -36,9 +39,32 @@ Future<void> dosyadanYukle(BuildContext context, {ValueNotifier<bool>? yukleniyo
     allowedExtensions: ['csv', 'txt', 'xlsx', 'xls'],
   );
   if (dosya == null) return;
+  final excel = RegExp(r'\.xlsx?$', caseSensitive: false).hasMatch(dosya.name);
+  if (excel) {
+    if (!context.mounted) return;
+    final izin = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        icon: const Icon(Icons.cloud_upload_outlined),
+        title: const Text('Excel dosyası sunucuya gönderilsin mi?'),
+        content: Text('Excel dosyaları telefonda okunamıyor. "${dosya.name}" okunmak için '
+            '${Api.adres} adresine gönderilecek; sunucu dosyayı saklamaz.\n\n'
+            'Göndermek istemezsen dosyayı Excel\'de "CSV olarak kaydet" ile kaydedip yükleyebilirsin; '
+            'CSV telefonda okunur.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Gönder')),
+        ],
+      ),
+    );
+    if (izin != true) return;
+  }
   yukleniyor?.value = true;
   try {
-    final yeni = await Api.dosyaYukle(dosya.name, await dosya.readAsBytes());
+    final baytlar = await dosya.readAsBytes();
+    final yeni = excel
+        ? await Api.dosyaYukle(dosya.name, baytlar)
+        : csvOku(utf8.decode(baytlar, allowMalformed: true));
     _depo.ekle(yeni);
     mesajci.showSnackBar(SnackBar(content: Text('${yeni.length} sütun yüklendi')));
   } catch (e) {
@@ -48,6 +74,15 @@ Future<void> dosyadanYukle(BuildContext context, {ValueNotifier<bool>? yukleniyo
   }
 }
 
+/// Silme sonrası "Geri al" seçeneği sunar.
+void _geriAlinabilir(BuildContext context, String mesaj, Map<String, List<dynamic>> once) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(
+      content: Text(mesaj),
+      action: SnackBarAction(label: 'Geri al', onPressed: () => _depo.geriYukle(once)),
+    ));
+}
 /// Veri sekmesi: sütunları listeler, elle giriş ve dosya yükleme.
 class VeriEkrani extends StatefulWidget {
   const VeriEkrani({super.key});
@@ -77,7 +112,7 @@ class _VeriEkraniState extends State<VeriEkrani> {
             title: const Text('Verilerim'),
             actions: [
               if (veri.isNotEmpty)
-                IconButton(tooltip: 'Tümünü sil', icon: const Icon(Icons.delete_sweep), onPressed: _depo.temizle),
+                IconButton(tooltip: 'Tümünü sil', icon: const Icon(Icons.delete_sweep), onPressed: () => _geriAlinabilir(context, 'Tüm veriler silindi', _depo.temizle())),
             ],
           ),
           body: Column(children: [
@@ -126,7 +161,7 @@ class _VeriEkraniState extends State<VeriEkrani> {
                           isThreeLine: true,
                           onTap: () => elleGir(context, ad),
                           trailing: IconButton(
-                              tooltip: '$ad sütununu sil', icon: const Icon(Icons.close), onPressed: () => _depo.sil(ad)),
+                              tooltip: '$ad sütununu sil', icon: const Icon(Icons.close), onPressed: () => _geriAlinabilir(context, '$ad silindi', _depo.sil(ad))),
                         );
                       },
                     ),
