@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../analiz_ekrani.dart';
+import '../../cekirdek/ayarlar/ayarlar.dart';
 import '../../cekirdek/ayarlar/tercihler.dart';
 import '../../cekirdek/hesap/analizler.dart';
 import '../../cekirdek/bilesenler/bolum_basligi.dart';
@@ -32,7 +33,7 @@ class AnaSayfa extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: tercih,
+          listenable: Listenable.merge([tercih, Ayarlar.ornek]),
           builder: (context, _) {
             final sira = tercih.sirala([for (final m in moduller) m.kimlik]);
             final gorunen = [
@@ -73,6 +74,17 @@ class AnaSayfa extends StatelessWidget {
                           onTap: () => moduluDuzenle(context),
                         ),
                       )
+                    else if (Ayarlar.ornek.modulGorunumu == ModulGorunumu.liste)
+                      for (final m in gorunen)
+                        Card(
+                          child: ListTile(
+                            leading: Icon(m.ikon, color: modulTonlari(context, m.renk).primary),
+                            title: Text(m.ad),
+                            subtitle: Text(m.aciklama),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => m.ac(context),
+                          ),
+                        )
                     else
                       BentoIzgara(
                         genisMi: (i) => tercih.sabitModuller.contains(gorunen[i].kimlik),

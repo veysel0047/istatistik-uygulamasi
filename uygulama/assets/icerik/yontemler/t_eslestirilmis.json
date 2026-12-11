@@ -1,0 +1,75 @@
+{
+  "ad": "t_eslestirilmis",
+  "ozet": "Aynı kişilerden (ya da eşleştirilmiş çiftlerden) alınan iki ölçümün ortalamaları arasında anlamlı bir fark olup olmadığını test eder.",
+  "tanim": "Eşleştirilmiş t-testi, her kişi için iki ölçüm arasındaki farkı (önce − sonra) hesaplar ve bu farkların ortalamasının sıfırdan farklı olup olmadığını sınar. Aslında farklar üzerinde yapılan bir tek örneklem t-testidir (μ₀ = 0). Kişiler arasındaki doğal farklılıklar her kişinin kendi farkıyla ortadan kalktığı için, aynı veriye bağımsız t-testi uygulamaktan çok daha güçlüdür. Uygulama yalnızca iki sütunda da değeri olan satırları kullanır; eksik değerli satırlar atılır.",
+  "neden": [
+    "Bir kaygı azaltma programına katılan kişilerin program öncesi ve sonrası kaygı puanlarını karşılaştırmak için.",
+    "Aynı hastaların ilaç öncesi ve sonrası tansiyon değerlerinin değişip değişmediğini görmek için.",
+    "İkizler ya da yaşa ve cinsiyete göre eşleştirilmiş çiftler gibi doğal eşlerin ölçümlerini karşılaştırmak için."
+  ],
+  "varsayimlar": [
+    "Her satır aynı kişiye (ya da eşleştirilmiş bir çifte) aittir; iki sütun aynı sırayla girilmelidir.",
+    "Kişiler (satırlar) birbirinden bağımsızdır.",
+    "Ölçümler aralıklı ya da oranlı ölçektedir (sürekli sayısal veri).",
+    "Normal dağılması gereken, ham ölçümler değil farklardır (d = önce − sonra); küçük örneklemlerde farklara Shapiro-Wilk testi uygula.",
+    "Farklarda belirgin aykırı değer yoktur."
+  ],
+  "hipotezler": {
+    "h0": "H_0: \\mu_d = 0",
+    "h1": "H_1: \\mu_d \\neq 0",
+    "aciklama": "μ_d, anakütledeki ortalama farktır (1. sütun − 2. sütun). Uygulama çift yönlü test yapar. Tek yönlü hipotez için, fark beklenen yöndeyse p değeri ikiye bölünebilir."
+  },
+  "formuller": [
+    {"ad": "Fark puanları", "tex": "d_i = x_{1i} - x_{2i}", "aciklama": "Uygulama farkı 1. sütun − 2. sütun olarak alır."},
+    {"ad": "Ortalama fark", "tex": "\\bar{d} = \\frac{1}{n}\\sum_{i=1}^{n} d_i"},
+    {"ad": "Farkların standart sapması", "tex": "s_d = \\sqrt{\\frac{\\sum_{i=1}^{n}(d_i - \\bar{d})^2}{n-1}}"},
+    {"ad": "Test istatistiği", "tex": "t = \\frac{\\bar{d}}{s_d / \\sqrt{n}}", "aciklama": "Payda, ortalama farkın standart hatasıdır."},
+    {"ad": "Serbestlik derecesi", "tex": "sd = n - 1", "aciklama": "n, eksiksiz çift (satır) sayısıdır."},
+    {"ad": "Etki büyüklüğü (Cohen dz)", "tex": "d_z = \\frac{\\bar{d}}{s_d}", "aciklama": "Farkların standart sapmasına göre hesaplanır; aynı zamanda t / √n'e eşittir."}
+  ],
+  "ornek": {
+    "aciklama": "Bir psikolojik danışman, 8 kişilik bir gruba dört haftalık bir kaygı azaltma programı uyguluyor. Katılımcıların program öncesi ve sonrası kaygı puanlarının değişip değişmediğini merak ediyor.",
+    "veri": {
+      "once": [24, 30, 27, 22, 29, 26, 31, 25],
+      "sonra": [20, 27, 25, 21, 24, 24, 27, 23]
+    },
+    "parametreler": {"sutun1": "once", "sutun2": "sonra", "alfa": 0.05},
+    "adimlar": [
+      {"metin": "Her kişi için farkı hesapla (önce − sonra): 4, 3, 2, 1, 5, 2, 4, 2. Toplam 23, n = 8.", "tex": "\\bar{d} = 23 / 8 = 2{,}875"},
+      {"metin": "Farkların ortalamadan sapmalarının kareleri toplamı 12,875'tir. Standart sapma:", "tex": "s_d = \\sqrt{12{,}875 / 7} \\approx 1{,}356"},
+      {"metin": "Standart hata:", "tex": "SE = 1{,}356 / \\sqrt{8} \\approx 0{,}479"},
+      {"metin": "Test istatistiği:", "tex": "t = 2{,}875 / 0{,}479 \\approx 5{,}996"},
+      {"metin": "sd = 7 için çift yönlü p değeri yaklaşık 0,0005'tir. p < 0,05 olduğundan H₀ reddedilir."},
+      {"metin": "Etki büyüklüğü:", "tex": "d_z = 2{,}875 / 1{,}356 \\approx 2{,}12"}
+    ],
+    "beklenen": {"t": 5.996, "sd": 7, "p": 0.00054445, "ortalama_fark": 2.875}
+  },
+  "yorum": [
+    "Ortalama farkın işareti değişimin yönünü gösterir: önce − sonra pozitifse puanlar azalmıştır. Sütunların sırası değişirse t'nin işareti değişir, p aynı kalır.",
+    "p ≤ α ise iki ölçüm arasındaki ortalama fark anlamlıdır. p > α ise fark anlamlı değildir; bu, değişim olmadığını kanıtlamaz.",
+    "Kontrol grubu olmayan önce-sonra desenlerinde anlamlı bir değişim, programın etkisi olduğunu tek başına göstermez; zamanla kendiliğinden iyileşme ya da ölçüme alışma da farkı açıklayabilir.",
+    "Örnekte kaygı puanları ortalama 2,875 puan azalmış; p ≈ 0,0005 < 0,05 olduğu için azalma anlamlı. dz = 2,12 çok büyük bir etkiye işaret ediyor. Aynı veriye yanlışlıkla bağımsız t-testi uygulansaydı p ≈ 0,063 çıkıp fark kaçırılacaktı."
+  ],
+  "apa": "Katılımcıların kaygı puanları program sonrasında (M = 23,88, SS = 2,53) program öncesine göre (M = 26,75, SS = 3,11) anlamlı olarak düşüktür, t(7) = 6,00, p < ,001, dz = 2,12.",
+  "kod": {
+    "r": "once <- c(24, 30, 27, 22, 29, 26, 31, 25)\nsonra <- c(20, 27, 25, 21, 24, 24, 27, 23)\nt.test(once, sonra, paired = TRUE)",
+    "python": "from scipy import stats\n\nonce = [24, 30, 27, 22, 29, 26, 31, 25]\nsonra = [20, 27, 25, 21, 24, 24, 27, 23]\nsonuc = stats.ttest_rel(once, sonra)\nprint(sonuc.statistic, sonuc.pvalue, sonuc.df)",
+    "spss": "Analyze > Compare Means > Paired-Samples T Test\nPaired Variables: once – sonra\n\nT-TEST PAIRS=once WITH sonra (PAIRED)\n  /CRITERIA=CI(.95)\n  /MISSING=ANALYSIS."
+  },
+  "alistirmalar": [
+    {"soru": "Sütunlar ters seçilseydi (sutun1 = sonra, sutun2 = once) ortalama fark ve t ne olurdu?", "cevap": "Ortalama fark −2,875 ve t ≈ −6,00 olur; p ≈ 0,0005 değişmez."},
+    {"soru": "12 kişinin önce-sonra ölçümü var ama 2 kişinin sonra ölçümü eksik. Serbestlik derecesi kaçtır?", "cevap": "Eksik satırlar atılır, n = 10 çift kalır: sd = 10 − 1 = 9."},
+    {"soru": "Örnekte t ≈ 6,00 ve n = 8 ise dz'yi t'den nasıl bulursun?", "cevap": "dz = t / √n = 5,996 / √8 ≈ 2,12."}
+  ],
+  "ileri": [
+    "Ortalama farkın %95 güven aralığı d̄ ± t(0,975; n−1) · SE formülüyle bulunur; örnekte yaklaşık [1,74; 4,01]. Aralık 0'ı içermediği için fark anlamlıdır.",
+    "Farklar normal dağılmıyorsa ve örneklem küçükse parametrik olmayan Wilcoxon işaretli sıralar testi kullanılabilir; örnekte p ≈ 0,008.",
+    "dz, ölçümler arasındaki korelasyona bağlı olduğundan bağımsız gruplardaki Cohen d ile doğrudan karşılaştırılamaz. Bağımsız gruplarla kıyaslamak için dav = d̄ / ((s₁ + s₂) / 2) de raporlanabilir.",
+    "Üç veya daha fazla zamanda ölçüm varsa ikili eşleştirilmiş t-testleri yerine tekrarlı ölçümler ANOVA kullanılır."
+  ],
+  "kaynaklar": [
+    {"kunye": "Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5. baskı). SAGE.", "dogrulandi": false},
+    {"kunye": "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1–25.", "dogrulandi": false},
+    {"kunye": "Lakens, D. (2013). Calculating and reporting effect sizes to facilitate cumulative science: A practical primer for t-tests and ANOVAs. Frontiers in Psychology, 4, 863.", "dogrulandi": false}
+  ]
+}

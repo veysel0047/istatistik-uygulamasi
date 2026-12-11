@@ -28,14 +28,22 @@ class Tema {
     TemaSecimi.koyu || TemaSecimi.amoled => ThemeMode.dark,
   };
 
-  static final acik = _kur(Brightness.light);
-  static final koyu = _kur(Brightness.dark);
-  static final amoled = _kur(Brightness.dark, amoled: true);
+  static final acik = olustur(Brightness.light);
+  static final koyu = olustur(Brightness.dark);
+  static final amoled = olustur(Brightness.dark, amoled: true);
 
-  static ThemeData _kur(Brightness parlaklik, {bool amoled = false}) {
+  static final _onbellek = <(Brightness, bool, Color, bool), ThemeData>{};
+
+  /// [tohum]: kullanıcının vurgu rengi. [animasyonsuz]: sayfa geçişleri anında olur.
+  static ThemeData olustur(Brightness parlaklik,
+          {bool amoled = false, Color tohum = Renkler.birincil, bool animasyonsuz = false}) =>
+      _onbellek.putIfAbsent((parlaklik, amoled, tohum, animasyonsuz),
+          () => _kur(parlaklik, amoled: amoled, tohum: tohum, animasyonsuz: animasyonsuz));
+
+  static ThemeData _kur(Brightness parlaklik, {required bool amoled, required Color tohum, required bool animasyonsuz}) {
     final acikMi = parlaklik == Brightness.light;
     final vurgu = ColorScheme.fromSeed(seedColor: Renkler.vurgu, brightness: parlaklik);
-    var cs = ColorScheme.fromSeed(seedColor: Renkler.birincil, brightness: parlaklik).copyWith(
+    var cs = ColorScheme.fromSeed(seedColor: tohum, brightness: parlaklik).copyWith(
       tertiary: acikMi ? Renkler.vurgu : vurgu.primary,
       onTertiary: vurgu.onPrimary,
       tertiaryContainer: vurgu.primaryContainer,
@@ -44,7 +52,7 @@ class Tema {
     if (acikMi) {
       // Koyu zeminde #5148CC okunmaz (kontrast < 3:1); orada tohumdan gelen açık ton kalır.
       cs = cs.copyWith(
-        primary: Renkler.birincil,
+        primary: tohum == Renkler.birincil ? Renkler.birincil : null,
         surface: Renkler.acikZemin,
         surfaceContainerLowest: Renkler.yuzey,
         surfaceContainerLow: const Color(0xFFFBFCFE),
@@ -137,9 +145,19 @@ class Tema {
       dividerTheme: DividerThemeData(color: cs.outlineVariant.withValues(alpha: .5), space: 1),
       dialogTheme: DialogThemeData(backgroundColor: cs.surfaceContainerHigh, shape: kose(Yaricap.xxl)),
       snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, shape: kose(Yaricap.m)),
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-      }),
+      pageTransitionsTheme: animasyonsuz
+          ? PageTransitionsTheme(builders: {for (final p in TargetPlatform.values) p: const _AnindaGecis()})
+          : const PageTransitionsTheme(builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder()}),
     );
   }
+}
+
+/// "Animasyonları azalt" açıkken sayfalar geçiş efekti olmadan açılır.
+class _AnindaGecis extends PageTransitionsBuilder {
+  const _AnindaGecis();
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
+          Animation<double> secondaryAnimation, Widget child) =>
+      child;
 }

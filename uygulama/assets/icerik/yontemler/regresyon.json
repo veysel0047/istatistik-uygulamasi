@@ -1,0 +1,97 @@
+{
+  "ad": "regresyon",
+  "ozet": "Bir bağımlı değişkeni (Y) bir ya da daha fazla bağımsız değişkenle (X) açıklayan doğrusal bir denklem kurar; her değişkenin etkisini ve modelin açıklama gücünü (R²) verir.",
+  "tanim": "Doğrusal regresyon, Y'yi X'lerin doğrusal bir birleşimiyle tahmin eder. Katsayılar en küçük kareler (EKK) yöntemiyle bulunur: gözlenen değerlerle tahmin edilen değerler arasındaki farkların (artıkların) kareleri toplamı en küçük yapılır. Tek bağımsız değişken varsa basit, birden fazla varsa çoklu regresyon denir. Çoklu regresyonda her katsayı, diğer bağımsız değişkenler sabit tutulduğunda o değişkendeki bir birimlik artışın Y'de yarattığı beklenen değişimdir. Her katsayı t testiyle, modelin bütünü F testiyle sınanır.",
+  "neden": [
+    "Çalışma süresi ve uyku süresinin sınav puanını ne kadar yordadığını görmek için.",
+    "Reklam harcamasından satış miktarını tahmin eden bir denklem kurmak için.",
+    "Bir değişkenin etkisini, başka değişkenleri kontrol ederek (sabit tutarak) incelemek için.",
+    "Bir grup değişkenin bağımlı değişkendeki varyansın ne kadarını açıkladığını (R²) raporlamak için."
+  ],
+  "varsayimlar": [
+    "Bağımlı değişken ile her bağımsız değişken arasındaki ilişki doğrusaldır; saçılım grafikleri ve artık–tahmin grafiğiyle kontrol et.",
+    "Gözlemler (ve dolayısıyla artıklar) birbirinden bağımsızdır.",
+    "Artıkların varyansı sabittir (eşvaryanslılık); artık–tahmin grafiğinde huni biçimi olmamalıdır.",
+    "Artıklar yaklaşık olarak normal dağılır; Q-Q grafiği ya da artıklara Shapiro-Wilk testiyle kontrol et. Büyük örneklemlerde bu varsayım daha az önemlidir.",
+    "Bağımsız değişkenler arasında güçlü çoklu doğrusal bağlantı yoktur. Biri diğerlerinin tam doğrusal birleşimiyse uygulama hesabı yapmaz ve uyarı verir.",
+    "Satır sayısı bağımsız değişken sayısından en az 2 fazladır; uygulama eksik değerli satırları atar. Kaba bir kural olarak her bağımsız değişken için en az 10–15 gözlem önerilir."
+  ],
+  "hipotezler": {
+    "h0": "H_0: \\beta_j = 0",
+    "h1": "H_1: \\beta_j \\neq 0",
+    "aciklama": "Her katsayı için ayrı bir t testi yapılır (çift yönlü). Modelin bütünü için F testi, tüm eğim katsayılarının sıfır olduğu H₀: β₁ = β₂ = … = βₖ = 0 hipotezini sınar. Uygulama p değerlerini verir; bunları seçtiğin α (genellikle 0,05) ile karşılaştır."
+  },
+  "formuller": [
+    {"ad": "Model", "tex": "y_i = \\beta_0 + \\beta_1 x_{i1} + \\beta_2 x_{i2} + \\ldots + \\beta_k x_{ik} + \\varepsilon_i", "aciklama": "β₀ sabit (kesişim), β₁…βₖ eğim katsayıları, εᵢ hata terimidir."},
+    {"ad": "En küçük kareler çözümü", "tex": "\\hat{\\beta} = (X^{T} X)^{-1} X^{T} y", "aciklama": "X, ilk sütunu 1'lerden oluşan (sabit için) n × (k + 1) boyutlu tasarım matrisidir."},
+    {"ad": "Belirlilik katsayısı", "tex": "R^2 = 1 - \\frac{\\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2}{\\sum_{i=1}^{n}(y_i - \\bar{y})^2}", "aciklama": "Y'deki varyansın modelce açıklanan oranı."},
+    {"ad": "Düzeltilmiş R²", "tex": "R^2_{adj} = 1 - (1 - R^2)\\frac{n-1}{n-k-1}", "aciklama": "Gereksiz değişken eklemeyi cezalandırır; k bağımsız değişken sayısıdır."},
+    {"ad": "Model F testi", "tex": "F = \\frac{(\\text{KT}_{toplam} - \\text{KT}_{hata}) / k}{\\text{KT}_{hata} / (n - k - 1)}", "aciklama": "KT, kareler toplamıdır. Serbestlik dereceleri k ve n − k − 1."},
+    {"ad": "Katsayı t testi", "tex": "t_j = \\frac{b_j}{SH(b_j)}, \\qquad sd = n - k - 1"}
+  ],
+  "ornek": {
+    "aciklama": "Bir araştırmacı, 12 öğrencinin sınav puanını, sınavdan önceki haftaki günlük ortalama çalışma süresi (saat) ve sınav öncesi geceki uyku süresiyle (saat) açıklamak istiyor.",
+    "veri": {
+      "calisma": [3, 5, 2, 8, 6, 4, 7, 9, 1, 5, 6, 10],
+      "uyku": [7, 6, 8, 7, 5, 6, 8, 7, 6, 7, 8, 6],
+      "puan": [65, 62, 63, 78, 60, 66, 85, 80, 52, 74, 72, 81]
+    },
+    "parametreler": {"y": "puan", "x": ["calisma", "uyku"]},
+    "adimlar": [
+      {"metin": "Tasarım matrisini kur: sabit için 1'lerden oluşan bir sütun, yanına calisma (x₁) ve uyku (x₂). Katsayıları EKK ile çöz:", "tex": "\\hat{\\beta} = (X^{T} X)^{-1} X^{T} y"},
+      {"metin": "Elde edilen regresyon denklemi:", "tex": "\\hat{y} = 20{,}24 + 3{,}03\\,x_1 + 4{,}88\\,x_2"},
+      {"metin": "Kareler toplamları: toplam KT = 1107,67, hata (artık) KT = 116,69. Buradan R²:", "tex": "R^2 = 1 - \\frac{116{,}69}{1107{,}67} \\approx 0{,}895"},
+      {"metin": "Düzeltilmiş R² (n = 12, k = 2):", "tex": "R^2_{adj} = 1 - (1 - 0{,}895)\\frac{11}{9} \\approx 0{,}871"},
+      {"metin": "Model F testi; sd = (2, 9) için p ≈ 0,00004 < 0,05, model anlamlıdır:", "tex": "F = \\frac{990{,}97 / 2}{116{,}69 / 9} = \\frac{495{,}49}{12{,}97} \\approx 38{,}21"},
+      {"metin": "Katsayı testleri (sd = 9): çalışma için p < 0,001, uyku için p ≈ 0,002. İkisi de anlamlıdır.", "tex": "t_1 = \\frac{3{,}029}{0{,}395} \\approx 7{,}66 \\qquad t_2 = \\frac{4{,}879}{1{,}125} \\approx 4{,}34"}
+    ],
+    "beklenen": {
+      "katsayilar.0.degisken": "const",
+      "katsayilar.0.katsayi": 20.235,
+      "katsayilar.0.p": 0.03229,
+      "katsayilar.1.degisken": "calisma",
+      "katsayilar.1.katsayi": 3.0294,
+      "katsayilar.1.std_hata": 0.3953,
+      "katsayilar.1.t": 7.6636,
+      "katsayilar.1.p": 0.0000311,
+      "katsayilar.2.degisken": "uyku",
+      "katsayilar.2.katsayi": 4.8795,
+      "katsayilar.2.std_hata": 1.1249,
+      "katsayilar.2.t": 4.3378,
+      "katsayilar.2.p": 0.001883,
+      "r2": 0.8947,
+      "duzeltilmis_r2": 0.8712,
+      "F": 38.215,
+      "F_p": 0.00004,
+      "n": 12
+    }
+  },
+  "yorum": [
+    "Eğim katsayısı (b), o değişken bir birim arttığında ve diğer bağımsız değişkenler sabit tutulduğunda Y'de beklenen değişimdir. Sabit (const), tüm X'ler 0 iken beklenen Y'dir; X = 0 verinin aralığında değilse tek başına yorumlanmaz.",
+    "R² modelin açıkladığı varyans oranıdır. Birden çok değişken varsa düzeltilmiş R²'yi raporla; değişken ekledikçe R² hep artar, düzeltilmiş R² ise yalnızca katkı gerçekse artar.",
+    "F testi anlamlıysa model en az bir değişken sayesinde Y'yi anlamlı biçimde açıklıyor demektir. Hangi değişkenlerin katkı yaptığını katsayıların t testleri gösterir.",
+    "Örnekte model puanlardaki varyansın yaklaşık %89'unu açıklıyor (düzeltilmiş R² = 0,871). Uyku sabitken günlük bir saat fazla çalışma, puanda ortalama 3,03 puanlık artışla; çalışma sabitken bir saat fazla uyku 4,88 puanlık artışla ilişkili."
+  ],
+  "apa": "Çalışma süresi ve uyku süresi sınav puanındaki varyansın anlamlı bir kısmını açıklamıştır, R² = ,89, düzeltilmiş R² = ,87, F(2, 9) = 38,21, p < ,001. Hem çalışma süresi (B = 3,03, SH = 0,40, t(9) = 7,66, p < ,001) hem de uyku süresi (B = 4,88, SH = 1,12, t(9) = 4,34, p = ,002) sınav puanını anlamlı olarak yordamıştır.",
+  "kod": {
+    "r": "d <- data.frame(\n  calisma = c(3, 5, 2, 8, 6, 4, 7, 9, 1, 5, 6, 10),\n  uyku    = c(7, 6, 8, 7, 5, 6, 8, 7, 6, 7, 8, 6),\n  puan    = c(65, 62, 63, 78, 60, 66, 85, 80, 52, 74, 72, 81)\n)\nmodel <- lm(puan ~ calisma + uyku, data = d)\nsummary(model)\nplot(model, which = 1)  # artık-tahmin grafiği",
+    "python": "import pandas as pd\nimport statsmodels.formula.api as smf\n\nd = pd.DataFrame({\n    \"calisma\": [3, 5, 2, 8, 6, 4, 7, 9, 1, 5, 6, 10],\n    \"uyku\": [7, 6, 8, 7, 5, 6, 8, 7, 6, 7, 8, 6],\n    \"puan\": [65, 62, 63, 78, 60, 66, 85, 80, 52, 74, 72, 81],\n})\nmodel = smf.ols(\"puan ~ calisma + uyku\", data=d).fit()\nprint(model.params.round(4).to_dict())\nprint(f\"R2 = {model.rsquared:.4f}, duzeltilmis R2 = {model.rsquared_adj:.4f}\")\nprint(f\"F = {model.fvalue:.3f}, p = {model.f_pvalue:.6f}\")\nprint(model.summary())",
+    "spss": "Analyze > Regression > Linear\nDependent: puan\nIndependent(s): calisma, uyku\nMethod: Enter\n\nDATA LIST FREE / calisma uyku puan.\nBEGIN DATA\n3 7 65\n5 6 62\n2 8 63\n8 7 78\n6 5 60\n4 6 66\n7 8 85\n9 7 80\n1 6 52\n5 7 74\n6 8 72\n10 6 81\nEND DATA.\n\nREGRESSION\n  /STATISTICS COEFF OUTS R ANOVA COLLIN TOL\n  /DEPENDENT puan\n  /METHOD=ENTER calisma uyku\n  /SCATTERPLOT=(*ZRESID, *ZPRED)\n  /RESIDUALS NORMPROB(ZRESID)."
+  },
+  "alistirmalar": [
+    {"soru": "Günde 6 saat çalışan ve sınavdan önce 7 saat uyuyan bir öğrencinin beklenen puanı nedir?", "cevap": "ŷ = 20,24 + 3,03 · 6 + 4,88 · 7 ≈ 20,24 + 18,18 + 34,16 ≈ 72,57 puan."},
+    {"soru": "Uyku sabitken çalışma süresi günde 2 saat artarsa puanda beklenen değişim nedir?", "cevap": "2 · 3,03 ≈ 6,06 puanlık artış."},
+    {"soru": "Örnekte R² = 0,895 iken düzeltilmiş R² neden 0,871'dir?", "cevap": "Düzeltilmiş R², model sadeliğini ödüllendirmek için bağımsız değişken sayısına (k = 2) ve örneklem büyüklüğüne (n = 12) göre ceza uygular: 1 − (1 − 0,895) · 11 / 9 ≈ 0,871. Küçük örneklemde fark daha belirgindir."}
+  ],
+  "ileri": [
+    "Artık kontrolü: modeli kurduktan sonra artıkları tahmin edilen değerlere karşı çiz. Rastgele bir bulut iyidir; eğri bir desen doğrusallığın, huni biçimi eşvaryanslılığın bozulduğunu gösterir. Artıkların normalliğine Q-Q grafiğiyle bak; etkili gözlemler için Cook uzaklığını incele.",
+    "Çoklu doğrusal bağlantı: bağımsız değişkenler birbiriyle güçlü ilişkiliyse katsayıların standart hataları şişer, işaretleri bile değişebilir. VIF (varyans şişirme faktörü) 5–10'un üzerindeyse dikkat et. Örnekte çalışma ile uyku arasındaki korelasyon yaklaşık −0,02, VIF ≈ 1,00; sorun yok.",
+    "Katsayıların büyüklüğü birimlere bağlıdır; değişkenlerin göreli önemini karşılaştırmak için standartlaştırılmış katsayılar (β) kullanılır. Bunun için tüm değişkenleri z puanına çevirip modeli yeniden kur.",
+    "Regresyon nedenselliği kanıtlamaz; yalnızca ilişkiyi diğer değişkenleri kontrol ederek tanımlar. Ayrıca denklem verinin aralığı dışında (ör. günde 15 saat çalışma) tahmin için güvenilir değildir."
+  ],
+  "kaynaklar": [
+    {"kunye": "Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5. baskı). SAGE.", "dogrulandi": false},
+    {"kunye": "Galton, F. (1886). Regression towards mediocrity in hereditary stature. The Journal of the Anthropological Institute of Great Britain and Ireland, 15, 246–263.", "dogrulandi": false},
+    {"kunye": "Montgomery, D. C., Peck, E. A. ve Vining, G. G. (2012). Introduction to linear regression analysis (5. baskı). Wiley.", "dogrulandi": false}
+  ]
+}

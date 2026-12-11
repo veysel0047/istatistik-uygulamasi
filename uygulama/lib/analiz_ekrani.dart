@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cekirdek/ayarlar/ayarlar.dart';
 import 'cekirdek/ayarlar/tercihler.dart';
 import 'cekirdek/bilesenler/bolum_basligi.dart';
 import 'cekirdek/bilesenler/durumlar.dart';
@@ -8,6 +9,7 @@ import 'cekirdek/depolama/veri_deposu.dart';
 import 'cekirdek/hesap/analizler.dart';
 import 'cekirdek/tasarim/tokenlar.dart';
 import 'kabuk.dart';
+import 'moduller/yontem_detay/yontem_detay.dart';
 import 'sonuc_ekrani.dart';
 
 IconData analizIkonu(String ad) => switch (ad) {
@@ -158,9 +160,9 @@ class _AnalizFormuState extends State<AnalizFormu> {
         case 'secim':
           degerler[p['ad']] = (p['secenekler'] as List).first;
         case 'alfa':
-          degerler[p['ad']] = 0.05;
+          degerler[p['ad']] = Ayarlar.ornek.alfa;
         case 'sayi':
-          degerler[p['ad']] = p['ad'] == 'kutu_sayisi' ? 10 : 0;
+          degerler[p['ad']] = p['ad'] == 'kutu_sayisi' ? Ayarlar.ornek.histogramKutu : 0;
       }
     }
   }
@@ -240,7 +242,13 @@ class _AnalizFormuState extends State<AnalizFormu> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.tanim['baslik'] as String)),
+      appBar: AppBar(title: Text(widget.tanim['baslik'] as String), actions: [
+        IconButton(
+          tooltip: 'Yöntem hakkında',
+          icon: const Icon(Icons.menu_book_outlined),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => YontemDetay(tanim: widget.tanim))),
+        ),
+      ]),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Text(widget.tanim['aciklama'] as String),
         const SizedBox(height: 16),

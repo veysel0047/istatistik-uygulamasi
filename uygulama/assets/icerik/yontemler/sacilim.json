@@ -1,0 +1,70 @@
+{
+  "ad": "sacilim",
+  "ozet": "İki sayısal değişkenin her gözlemini bir nokta olarak çizer ve noktalara en küçük kareler regresyon doğrusunu ekler; ilişkinin yönünü, biçimini ve aykırı değerleri bir bakışta gösterir.",
+  "tanim": "Saçılım grafiğinde yatay eksen X değişkenini, dikey eksen Y değişkenini gösterir; her satır (x, y) koordinatlı bir noktadır. Uygulama noktaların üzerine ŷ = a + bx doğrusunu çizer. Bu doğru, noktaların doğruya olan dikey uzaklıklarının (artıkların) kareleri toplamını en küçük yapan doğrudur (basit doğrusal regresyon). Grafik bir hipotez testi değildir; korelasyon ve regresyon analizlerinden önce verinin nasıl göründüğünü anlamak için kullanılır.",
+  "neden": [
+    "Korelasyon hesaplamadan önce ilişkinin doğrusal olup olmadığını görmek için.",
+    "Boy ile kilo gibi iki ölçüm arasındaki ilişkinin yönünü ve gücünü görsel olarak sunmak için.",
+    "Sonuçları çarpıtabilecek aykırı ya da etkili noktaları fark etmek için.",
+    "Bir değişkenden diğerini kabaca tahmin eden doğrunun eğimini ve kesişimini görmek için."
+  ],
+  "varsayimlar": [
+    "İki değişken de sayısaldır ve her satırdaki iki değer aynı kişiye/birime aittir. Uygulama eksik değerli satırları atar; en az 2 eksiksiz satır gerekir.",
+    "Çizilen doğru, ilişkinin doğrusal olduğunu varsayar. Noktalar belirgin bir eğri çiziyorsa doğru ilişkiyi iyi özetlemez.",
+    "Doğru en küçük kareler ile bulunduğu için uç noktalara duyarlıdır; tek bir aykırı nokta eğimi belirgin biçimde değiştirebilir.",
+    "X değişkeni en az iki farklı değer almalıdır; tüm x değerleri aynıysa eğim tanımsızdır."
+  ],
+  "hipotezler": null,
+  "formuller": [
+    {"ad": "Regresyon doğrusu", "tex": "\\hat{y} = a + b\\,x", "aciklama": "b eğim, a kesişimdir (x = 0 iken tahmin edilen y)."},
+    {"ad": "Eğim", "tex": "b = \\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})(y_i - \\bar{y})}{\\sum_{i=1}^{n}(x_i - \\bar{x})^2} = \\frac{S_{xy}}{S_{xx}}", "aciklama": "x bir birim arttığında y'de beklenen ortalama değişim."},
+    {"ad": "Kesişim", "tex": "a = \\bar{y} - b\\,\\bar{x}", "aciklama": "Doğru her zaman (x̄, ȳ) noktasından geçer."},
+    {"ad": "Artık", "tex": "e_i = y_i - \\hat{y}_i", "aciklama": "Noktanın doğruya dikey uzaklığı; doğru, artıkların kareleri toplamını en küçük yapar."}
+  ],
+  "ornek": {
+    "aciklama": "Bir beden eğitimi öğretmeni 8 yetişkinin boyunu (cm) ve kilosunu (kg) ölçüp ikisi arasındaki ilişkiyi grafikle görmek istiyor.",
+    "veri": {
+      "boy": [158, 162, 165, 170, 172, 175, 180, 185],
+      "kilo": [52, 58, 57, 66, 63, 72, 75, 80]
+    },
+    "parametreler": {"x": "boy", "y": "kilo"},
+    "adimlar": [
+      {"metin": "Her kişiyi (boy, kilo) noktası olarak yerleştir; ilk nokta (158, 52), son nokta (185, 80). Noktalar sol alttan sağ üste doğru uzanıyor: pozitif bir ilişki var."},
+      {"metin": "Ortalamaları hesapla:", "tex": "\\bar{x} = 170{,}875 \\qquad \\bar{y} = 65{,}375"},
+      {"metin": "Çapraz çarpımlar ve x'in kareler toplamı:", "tex": "S_{xy} = 605{,}375 \\qquad S_{xx} = 580{,}875"},
+      {"metin": "Eğim:", "tex": "b = \\frac{605{,}375}{580{,}875} \\approx 1{,}042"},
+      {"metin": "Kesişim:", "tex": "a = 65{,}375 - 1{,}042 \\cdot 170{,}875 \\approx -112{,}71"},
+      {"metin": "Doğrunun denklemi; boydaki her 1 cm'lik artış kiloda ortalama yaklaşık 1,04 kg'lık artışla birlikte gider:", "tex": "\\hat{y} = -112{,}71 + 1{,}042\\,x"}
+    ],
+    "beklenen": {"egim": 1.0422, "kesisim": -112.707, "noktalar.0.0": 158, "noktalar.0.1": 52, "noktalar.7.0": 185, "noktalar.7.1": 80}
+  },
+  "yorum": [
+    "Yön: noktalar sağa doğru yükseliyorsa ilişki pozitif, alçalıyorsa negatiftir. Doğrunun eğiminin işareti de bunu gösterir.",
+    "Biçim ve güç: noktalar doğrunun çevresinde sıkı toplanıyorsa ilişki güçlüdür; dağınık bir bulut zayıf ilişkiye, belirgin bir eğri doğrusal olmayan ilişkiye işaret eder. Gücü sayıyla ifade etmek için korelasyon analizini kullan.",
+    "Diğerlerinden uzak duran noktalar aykırı değer olabilir; bunlar veri hatası mı, gerçek bir durum mu, kontrol et.",
+    "Örnekte noktalar doğrunun çevresinde sıkı toplanmış; boy ile kilo arasında güçlü, pozitif ve doğrusal bir ilişki görülüyor. Kesişim (−112,71) kendi başına anlamlı değildir: boyu 0 cm olan biri yoktur ve bu değer verinin aralığının çok dışındadır."
+  ],
+  "apa": "Boy ile kilo arasındaki ilişki Şekil 1'deki saçılım grafiğinde gösterilmiştir; en küçük kareler doğrusu ŷ = −112,71 + 1,04x, boydaki her 1 cm'lik artışın kiloda ortalama 1,04 kg'lık artışla ilişkili olduğunu göstermektedir.",
+  "kod": {
+    "r": "boy  <- c(158, 162, 165, 170, 172, 175, 180, 185)\nkilo <- c(52, 58, 57, 66, 63, 72, 75, 80)\nmodel <- lm(kilo ~ boy)\ncoef(model)\nplot(boy, kilo, xlab = \"Boy (cm)\", ylab = \"Kilo (kg)\", pch = 19)\nabline(model, col = \"red\")",
+    "python": "import numpy as np\nimport matplotlib.pyplot as plt\n\nboy = np.array([158, 162, 165, 170, 172, 175, 180, 185])\nkilo = np.array([52, 58, 57, 66, 63, 72, 75, 80])\n\negim, kesisim = np.polyfit(boy, kilo, 1)\nprint(f\"egim = {egim:.4f}, kesisim = {kesisim:.3f}\")\n\nplt.scatter(boy, kilo)\nxs = np.linspace(boy.min(), boy.max(), 50)\nplt.plot(xs, kesisim + egim * xs, color=\"red\")\nplt.xlabel(\"Boy (cm)\")\nplt.ylabel(\"Kilo (kg)\")\nplt.show()",
+    "spss": "Graphs > Legacy Dialogs > Scatter/Dot > Simple Scatter\nY Axis: kilo, X Axis: boy\nDoğru için grafiğe çift tıkla: Elements > Fit Line at Total\n\nDATA LIST FREE / boy kilo.\nBEGIN DATA\n158 52\n162 58\n165 57\n170 66\n172 63\n175 72\n180 75\n185 80\nEND DATA.\n\nGRAPH\n  /SCATTERPLOT(BIVAR)=boy WITH kilo\n  /MISSING=LISTWISE.\n\nREGRESSION\n  /DEPENDENT kilo\n  /METHOD=ENTER boy."
+  },
+  "alistirmalar": [
+    {"soru": "Doğruya göre 168 cm boyundaki birinin tahmini kilosu nedir?", "cevap": "ŷ = −112,71 + 1,042 · 168 ≈ 62,38 kg."},
+    {"soru": "172 cm boyunda ve 63 kg olan kişinin artığı nedir? Nokta doğrunun altında mı, üstünde mi?", "cevap": "ŷ = −112,71 + 1,042 · 172 ≈ 66,55 kg; e = 63 − 66,55 ≈ −3,55. Artık negatif olduğu için nokta doğrunun altındadır."},
+    {"soru": "Bu doğruyla 120 cm boyundaki bir çocuğun kilosunu tahmin etmek doğru olur mu?", "cevap": "Hayır. Veri 158–185 cm aralığında; bu aralığın dışına taşmak (dışkestirim) güvenilir değildir. Çocuklarda boy-kilo ilişkisi farklı olabilir."}
+  ],
+  "ileri": [
+    "Saçılım grafiği korelasyonun önkoşuludur: aynı Pearson r değerine çok farklı desenler karşılık gelebilir (Anscombe dörtlüsü). Eğrisel ama tek yönlü bir desende Spearman korelasyonu daha uygundur.",
+    "Grafikteki ilişki nedensellik göstermez; iki değişken üçüncü bir değişkenin (ör. yaş ya da cinsiyet) etkisiyle birlikte değişiyor olabilir. Grupları farklı renklerle çizmek bu tür etkileri ortaya çıkarabilir.",
+    "Doğrunun uygunluğunu artıklarla değerlendir: artıkları x'e karşı çizdiğinde rastgele bir bant görmelisin. Belirgin bir eğri, ikinci dereceden bir terim ya da dönüşüm gerektiğini düşündürür.",
+    "Çok sayıda nokta üst üste biniyorsa saydamlık (alfa) ya da hafif titreşim (jitter) kullan; doğrusal olmayan eğilimler için LOWESS gibi yumuşatıcılar eklenebilir."
+  ],
+  "kaynaklar": [
+    {"kunye": "Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5. baskı). SAGE.", "dogrulandi": false},
+    {"kunye": "Anscombe, F. J. (1973). Graphs in statistical analysis. The American Statistician, 27(1), 17–21.", "dogrulandi": false},
+    {"kunye": "Galton, F. (1886). Regression towards mediocrity in hereditary stature. The Journal of the Anthropological Institute of Great Britain and Ireland, 15, 246–263.", "dogrulandi": false},
+    {"kunye": "Tukey, J. W. (1977). Exploratory data analysis. Addison-Wesley.", "dogrulandi": false}
+  ]
+}

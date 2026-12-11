@@ -1,0 +1,70 @@
+{
+  "ad": "normallik",
+  "ozet": "Shapiro-Wilk testiyle bir sayısal değişkenin normal dağılımdan gelmiş olabileceği varsayımını sınar.",
+  "tanim": "Shapiro-Wilk testi, sıralı veriyi normal dağılımdan beklenen sıralı değerlerle karşılaştırır. W istatistiği 0 ile 1 arasındadır; 1'e yakın değer verinin normal dağılıma iyi uyduğunu gösterir. Uygulama W'yi ve p değerini Royston'ın (1995) yaklaşımıyla hesaplar (scipy ve R'deki shapiro.test ile aynı algoritma). p < α ise normallik varsayımı reddedilir. t-testi, ANOVA ve Pearson korelasyonu gibi parametrik yöntemlerden önce varsayım kontrolü olarak kullanılır.",
+  "neden": [
+    "Tek örneklem ya da bağımsız örneklem t-testinden önce verinin yaklaşık normal dağılıp dağılmadığını kontrol etmek için.",
+    "Parametrik bir test ile parametrik olmayan karşılığı (ör. t-testi ile Wilcoxon) arasında seçim yapmak için.",
+    "Regresyon artıklarının normalliğini değerlendirmek için (artıkları bir sütuna koyup teste sok)."
+  ],
+  "varsayimlar": [
+    "Gözlemler birbirinden bağımsızdır.",
+    "Değişken sürekli sayısaldır. Çok sayıda tekrarlanan (bağlı) değer, ör. 1–5 Likert puanları, testi yanıltır.",
+    "En az 3 değer gerekir. Çok küçük örneklemlerde (n < 10) testin gücü düşüktür: normal olmayan veri de çoğu zaman 'normal' çıkar.",
+    "Çok büyük örneklemlerde (n > 1000) önemsiz sapmalar bile anlamlı çıkar; kararı histogram ve Q-Q grafiğiyle birlikte ver."
+  ],
+  "hipotezler": {
+    "h0": "H_0: F(x) = \\Phi\\left(\\frac{x - \\mu}{\\sigma}\\right)",
+    "h1": "H_1: F(x) \\neq \\Phi\\left(\\frac{x - \\mu}{\\sigma}\\right)",
+    "aciklama": "H₀: veri, ortalaması ve standart sapması ne olursa olsun bir normal dağılımdan gelmiştir. H₁: veri normal dağılımdan gelmemiştir. Burada araştırmacı genellikle H₀'ın reddedilmemesini ister; p ≥ α ise normallik varsayımı korunur."
+  },
+  "formuller": [
+    {"ad": "Test istatistiği", "tex": "W = \\frac{\\left(\\sum_{i=1}^{n} a_i x_{(i)}\\right)^2}{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}", "aciklama": "x₍ᵢ₎ küçükten büyüğe sıralı i. değerdir. Pay, sıralı verinin normal dağılıma göre ağırlıklandırılmış bir yayılım ölçüsüdür; payda bilinen kareler toplamıdır."},
+    {"ad": "Beklenen normal sıra değerleri", "tex": "m_i = \\Phi^{-1}\\left(\\frac{i - 3/8}{n + 1/4}\\right)", "aciklama": "Φ⁻¹ standart normal dağılımın ters fonksiyonudur. aᵢ katsayıları mᵢ'lerin normalleştirilmesiyle bulunur; en uçtaki iki katsayı Royston'ın polinom düzeltmesiyle hesaplanır (u = 1/√n)."},
+    {"ad": "Simetri", "tex": "a_{n+1-i} = -a_i", "aciklama": "Bu yüzden pay, en büyük ile en küçük, ikinci en büyük ile ikinci en küçük… değerlerin farklarının ağırlıklı toplamına indirgenir."},
+    {"ad": "p değeri, n ≥ 12", "tex": "z = \\frac{\\ln(1 - W) - \\mu_n}{\\sigma_n}, \\quad p = 1 - \\Phi(z)", "aciklama": "μₙ ve σₙ, ln n'nin polinomlarıdır (Royston, 1995)."},
+    {"ad": "p değeri, 4 ≤ n ≤ 11", "tex": "z = \\frac{-\\ln\\left(\\gamma - \\ln(1 - W)\\right) - \\mu_n}{\\sigma_n}, \\quad \\gamma = -2{,}273 + 0{,}459\\,n", "aciklama": "n = 3 için kesin dağılım kullanılır: p = 1 − (6/π)·arccos(√W)."}
+  ],
+  "ornek": {
+    "aciklama": "Tek örneklem t-testi örneğindeki 10 öğrencinin sınav puanlarının, t-testi için gereken normallik varsayımını karşılayıp karşılamadığı kontrol ediliyor.",
+    "veri": {"puan": [72, 68, 75, 80, 66, 74, 71, 78, 69, 77]},
+    "parametreler": {"sutun": "puan", "alfa": 0.05},
+    "adimlar": [
+      {"metin": "Değerleri sırala: 66, 68, 69, 71, 72, 74, 75, 77, 78, 80. Ortalama 73, ortalamadan sapmaların kareleri toplamı:", "tex": "\\sum (x_i - \\bar{x})^2 = 190"},
+      {"metin": "Uçtan ortaya doğru eşleştirilen farklar: 80 − 66 = 14, 78 − 68 = 10, 77 − 69 = 8, 75 − 71 = 4, 74 − 72 = 2. n = 10 için katsayılar 0,5737; 0,3290; 0,2143; 0,1228; 0,0401'dir. Pay içindeki toplam:", "tex": "b = 0{,}5737 \\cdot 14 + 0{,}3290 \\cdot 10 + 0{,}2143 \\cdot 8 + 0{,}1228 \\cdot 4 + 0{,}0401 \\cdot 2 \\approx 13{,}608"},
+      {"metin": "Test istatistiği:", "tex": "W = 13{,}608^2 / 190 \\approx 0{,}975"},
+      {"metin": "n = 10 için Royston dönüşümüyle z değeri bulunur ve p ≈ 0,930 elde edilir."},
+      {"metin": "p = 0,930 > 0,05 olduğundan H₀ reddedilmez: normallik varsayımı korunur ve t-testi kullanılabilir."}
+    ],
+    "beklenen": {"W": 0.97460, "p": 0.92988, "yorum": "Normal dağılım varsayımı reddedilmedi."}
+  },
+  "yorum": [
+    "p ≥ α ise veri normal dağılımla uyumludur; bu, verinin kesinlikle normal olduğunu kanıtlamaz, yalnızca normallikten anlamlı bir sapma bulunmadığını söyler.",
+    "p < α ise normallik varsayımı reddedilir. Bu durumda parametrik olmayan bir test, veri dönüşümü (ör. logaritma) ya da büyük örneklemde testin dayanıklılığına güvenmek seçenekler arasındadır.",
+    "W değeri tek başına yorumlanmaz; aynı W farklı n'lerde farklı p verir. Her zaman p değerine ve bir grafiğe (histogram, Q-Q, kutu grafiği) birlikte bak.",
+    "Örnekte W = 0,975 ve p = 0,930: puanlar normal dağılımla çok uyumlu, tek örneklem t-testinin normallik varsayımı karşılanıyor."
+  ],
+  "apa": "Shapiro-Wilk testine göre sınav puanlarının dağılımı normal dağılımdan anlamlı olarak sapmamaktadır, W(10) = 0,97, p = ,930.",
+  "kod": {
+    "r": "puan <- c(72, 68, 75, 80, 66, 74, 71, 78, 69, 77)\nshapiro.test(puan)",
+    "python": "from scipy import stats\n\npuan = [72, 68, 75, 80, 66, 74, 71, 78, 69, 77]\nsonuc = stats.shapiro(puan)\nprint(sonuc.statistic, sonuc.pvalue)",
+    "spss": "Analyze > Descriptive Statistics > Explore\nDependent List: puan, Plots: Normality plots with tests\n\nDATA LIST FREE / puan.\nBEGIN DATA\n72 68 75 80 66 74 71 78 69 77\nEND DATA.\nEXAMINE VARIABLES=puan\n  /PLOT NPPLOT\n  /STATISTICS NONE."
+  },
+  "alistirmalar": [
+    {"soru": "Ödev süresi verisi (25, 30, 35, 40, 30, 45, 50, 35, 30, 90) için W = 0,732 ve p = 0,002 bulunuyor. α = 0,05 için karar nedir?", "cevap": "p = 0,002 < 0,05 olduğundan H₀ reddedilir; veri normal dağılmıyor. Sağa çarpıklığa yol açan 90 dakikalık aykırı değer bunun ana nedenidir."},
+    {"soru": "Shapiro-Wilk testinde araştırmacı genellikle hangi sonucu görmek ister, neden?", "cevap": "H₀'ın reddedilmemesini (p ≥ α). Çünkü normallik, kullanılmak istenen parametrik testin varsayımıdır; H₀ reddedilirse varsayım ihlal edilmiş olur."},
+    {"soru": "n = 5000 olan bir veride W = 0,998 ve p = 0,001 çıktı. Veri t-testi için uygunsuz mudur?", "cevap": "Mutlaka değil. Çok büyük örneklemde test, pratikte önemsiz sapmaları bile yakalar. W 1'e çok yakın; histogram ve Q-Q grafiği simetrikse, merkezî limit teoremi sayesinde t-testi güvenle kullanılabilir."}
+  ],
+  "ileri": [
+    "Shapiro-Wilk, Kolmogorov-Smirnov (Lilliefors düzeltmeli) ve Anderson-Darling gibi diğer normallik testlerine göre çoğu durumda daha güçlüdür (Razali & Wah, 2011).",
+    "Testin ölçtüğü şey sıralı verinin normal Q-Q grafiğindeki doğruya uyumudur; W kabaca bu grafikteki korelasyonun karesine benzer. Bu yüzden Q-Q grafiği testin en iyi görsel tamamlayıcısıdır.",
+    "Normalliğin önemli olduğu yer çoğu zaman ham veri değil, ilgili testin hatalarıdır: eşleştirilmiş t-testinde farkların, regresyonda artıkların, ANOVA'da her grubun normalliği kontrol edilir.",
+    "Uygulamada n üst sınırı yoktur; ancak Royston yaklaşımı 5000 gözleme kadar doğrulanmıştır, daha büyük örneklemlerde p değerini yaklaşık kabul et."
+  ],
+  "kaynaklar": [
+    {"kunye": "Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3–4), 591–611.", "dogrulandi": false},
+    {"kunye": "Royston, P. (1995). Remark AS R94: A remark on algorithm AS 181: The W-test for normality. Journal of the Royal Statistical Society: Series C (Applied Statistics), 44(4), 547–551.", "dogrulandi": false},
+    {"kunye": "Razali, N. M., & Wah, Y. B. (2011). Power comparisons of Shapiro-Wilk, Kolmogorov-Smirnov, Lilliefors and Anderson-Darling tests. Journal of Statistical Modeling and Analytics, 2(1), 21–33.", "dogrulandi": false},
+    {"kunye": "Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5. baskı). SAGE.", "dogrulandi": false}
+  ]
+}

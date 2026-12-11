@@ -1,0 +1,67 @@
+{
+  "ad": "t_tek",
+  "ozet": "Bir örneklemin ortalamasının, önceden bilinen ya da iddia edilen bir değerden (μ₀) anlamlı olarak farklı olup olmadığını test eder.",
+  "tanim": "Tek örneklem t-testi, tek bir grubun ortalamasını sabit bir karşılaştırma değeriyle kıyaslar. Örneklem ortalaması ile μ₀ arasındaki fark, ortalamanın standart hatasına bölünür; elde edilen t değeri n − 1 serbestlik dereceli t dağılımıyla değerlendirilir. Anakütle standart sapması bilinmediğinde z-testinin yerine kullanılır.",
+  "neden": [
+    "Bir sınıfın sınav ortalamasının ulusal ortalamadan (ör. 70) farklı olup olmadığını görmek için.",
+    "Bir üretim hattındaki ürünlerin ortalama ağırlığının etikette yazan değere uyup uymadığını kontrol etmek için.",
+    "Bir ölçeğin ortalama puanının ölçeğin orta noktasından farklı olup olmadığını sınamak için."
+  ],
+  "varsayimlar": [
+    "Gözlemler birbirinden bağımsızdır.",
+    "Değişken aralıklı ya da oranlı ölçektedir (sürekli sayısal veri).",
+    "Veri yaklaşık olarak normal dağılır; küçük örneklemlerde (n < 30) bunu Shapiro-Wilk testi ve histogramla kontrol et. Büyük örneklemlerde test, normallikten sapmaya karşı dayanıklıdır.",
+    "Belirgin aykırı değer yoktur; kutu grafiğiyle kontrol et."
+  ],
+  "hipotezler": {
+    "h0": "H_0: \\mu = \\mu_0",
+    "h1": "H_1: \\mu \\neq \\mu_0",
+    "aciklama": "Uygulama çift yönlü test yapar. Tek yönlü hipotez (μ > μ₀) için, fark beklenen yöndeyse p değeri ikiye bölünebilir."
+  },
+  "formuller": [
+    {"ad": "Örneklem ortalaması", "tex": "\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i"},
+    {"ad": "Örneklem standart sapması", "tex": "s = \\sqrt{\\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}{n-1}}"},
+    {"ad": "Test istatistiği", "tex": "t = \\frac{\\bar{x} - \\mu_0}{s / \\sqrt{n}}", "aciklama": "Pay, gözlenen farktır; payda, ortalamanın standart hatasıdır (SE)."},
+    {"ad": "Serbestlik derecesi", "tex": "sd = n - 1"},
+    {"ad": "Etki büyüklüğü (Cohen d)", "tex": "d = \\frac{\\bar{x} - \\mu_0}{s}", "aciklama": "Yaklaşık yorum: 0,2 küçük, 0,5 orta, 0,8 büyük."}
+  ],
+  "ornek": {
+    "aciklama": "Bir öğretmen, sınıfındaki 10 öğrencinin sınav puanlarının ulusal ortalama olan 70'ten farklı olup olmadığını merak ediyor.",
+    "veri": {"puan": [72, 68, 75, 80, 66, 74, 71, 78, 69, 77]},
+    "parametreler": {"sutun": "puan", "mu": 70, "alfa": 0.05},
+    "adimlar": [
+      {"metin": "Ortalamayı hesapla: puanların toplamı 730, n = 10.", "tex": "\\bar{x} = 730 / 10 = 73"},
+      {"metin": "Ortalamadan sapmaların kareleri toplamı 190'dır. Standart sapma:", "tex": "s = \\sqrt{190 / 9} \\approx 4{,}595"},
+      {"metin": "Standart hata:", "tex": "SE = 4{,}595 / \\sqrt{10} \\approx 1{,}453"},
+      {"metin": "Test istatistiği:", "tex": "t = (73 - 70) / 1{,}453 \\approx 2{,}065"},
+      {"metin": "sd = 9 için çift yönlü p değeri yaklaşık 0,069'dur. p > 0,05 olduğundan H₀ reddedilmez."},
+      {"metin": "Etki büyüklüğü:", "tex": "d = 3 / 4{,}595 \\approx 0{,}65"}
+    ],
+    "beklenen": {"t": 2.0647, "sd": 9, "p": 0.0689, "ortalama": 73}
+  },
+  "yorum": [
+    "p değeri, H₀ doğruyken en az bu kadar uç bir sonucu gözleme olasılığıdır; H₀'ın doğru olma olasılığı değildir.",
+    "p ≤ α ise ortalama μ₀'dan anlamlı olarak farklıdır. p > α ise fark anlamlı değildir; bu, ortalamanın μ₀'a eşit olduğunu kanıtlamaz, yalnızca farkı gösterecek yeterli kanıt olmadığını söyler.",
+    "Örnekte sınıf ortalaması 73, ulusal ortalamadan 3 puan yüksek; ancak p = 0,069 > 0,05 olduğu için fark istatistiksel olarak anlamlı değil. d = 0,65 orta-büyük bir etkiye işaret ediyor; daha büyük bir örneklemle fark anlamlı çıkabilir."
+  ],
+  "apa": "Öğrencilerin sınav puanları (M = 73,00, SS = 4,59) ulusal ortalama olan 70'ten anlamlı olarak farklı değildir, t(9) = 2,06, p = ,069, d = 0,65.",
+  "kod": {
+    "r": "puan <- c(72, 68, 75, 80, 66, 74, 71, 78, 69, 77)\nt.test(puan, mu = 70)",
+    "python": "from scipy import stats\n\npuan = [72, 68, 75, 80, 66, 74, 71, 78, 69, 77]\nsonuc = stats.ttest_1samp(puan, popmean=70)\nprint(sonuc.statistic, sonuc.pvalue)",
+    "spss": "Analyze > Compare Means > One-Sample T Test\nTest Variable: puan\nTest Value: 70\n\nT-TEST\n  /TESTVAL=70\n  /VARIABLES=puan\n  /CRITERIA=CI(.95)."
+  },
+  "alistirmalar": [
+    {"soru": "Aynı veriyle μ₀ = 68 alınsaydı t değeri artar mı, azalır mı?", "cevap": "Artar. Pay 73 − 68 = 5 olur, payda değişmez: t = 5 / 1,453 ≈ 3,44."},
+    {"soru": "n = 10 için serbestlik derecesi kaçtır?", "cevap": "sd = n − 1 = 9."},
+    {"soru": "p = 0,069 ve α = 0,10 olsaydı karar ne olurdu?", "cevap": "p < 0,10 olduğundan H₀ reddedilir; ortalama 70'ten anlamlı olarak farklı kabul edilir."}
+  ],
+  "ileri": [
+    "Normallik ciddi biçimde bozuksa ve örneklem küçükse parametrik olmayan Wilcoxon işaretli sıralar testi kullanılabilir.",
+    "Ortalamanın %95 güven aralığı x̄ ± t(0,975; n−1) · SE formülüyle bulunur; örnekte yaklaşık [69,71; 76,29]. Aralık 70'i içerdiği için çift yönlü test anlamsız çıkar.",
+    "Örneklem büyüklüğü planlaması için güç analizi (ör. d = 0,5, α = 0,05, güç = 0,80 için n ≈ 34) önerilir."
+  ],
+  "kaynaklar": [
+    {"kunye": "Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5. baskı). SAGE.", "dogrulandi": false},
+    {"kunye": "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1–25.", "dogrulandi": false}
+  ]
+}

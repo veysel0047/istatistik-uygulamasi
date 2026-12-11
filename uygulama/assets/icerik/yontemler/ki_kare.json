@@ -1,0 +1,84 @@
+{
+  "ad": "ki_kare",
+  "ozet": "İki kategorik değişken arasında ilişki olup olmadığını, çapraz tablodaki gözlenen frekansları bağımsızlık durumunda beklenen frekanslarla karşılaştırarak test eder.",
+  "tanim": "Ki-kare bağımsızlık testi, iki kategorik değişkenin (ör. cinsiyet ve tercih) çapraz tablosunu oluşturur. Her hücre için, iki değişken bağımsız olsaydı beklenecek frekans (satır toplamı × sütun toplamı / n) hesaplanır. Gözlenen ve beklenen frekanslar arasındaki farkların karesi beklenen frekansa bölünüp toplanarak χ² istatistiği elde edilir ve (r − 1)(c − 1) serbestlik dereceli ki-kare dağılımıyla değerlendirilir. Uygulama, tablo 2 × 2 olduğunda (sd = 1) Yates süreklilik düzeltmesini otomatik uygular; daha büyük tablolarda düzeltme yapılmaz. Kategoriler alfabetik sıraya dizilir ve eksik değerli satırlar atılır.",
+  "neden": [
+    "Kadın ve erkeklerin uzaktan eğitim tercihinin farklı olup olmadığını görmek için.",
+    "Sigara içme durumu ile bir hastalığın görülmesi arasında ilişki olup olmadığını sınamak için.",
+    "Öğrencilerin okul türü ile seçtikleri bölüm alanı arasında bağ olup olmadığını incelemek için."
+  ],
+  "varsayimlar": [
+    "Her satır farklı bir kişiye aittir ve her kişi tablonun yalnızca bir hücresine düşer (gözlemler bağımsızdır).",
+    "İki değişken de kategoriktir (sınıflayıcı ya da sıralı); her birinde en az 2 farklı kategori bulunur.",
+    "Veri, hücre yüzdeleri değil ham sayımlardan (her satır bir gözlem) oluşur.",
+    "Beklenen frekansların hiçbiri 1'den küçük olmamalı ve en fazla %20'si 5'ten küçük olmalıdır. 2 × 2 tablolarda tüm beklenen frekansların 5 veya üstünde olması istenir; değilse Fisher kesin testi kullanılır."
+  ],
+  "hipotezler": {
+    "h0": "H_0: \\text{İki değişken bağımsızdır}",
+    "h1": "H_1: \\text{İki değişken ilişkilidir}",
+    "aciklama": "χ² testi doğası gereği yönsüzdür: anlamlı sonuç bir ilişki olduğunu söyler, yönünü ise gözlenen ve beklenen frekansları karşılaştırarak yorumlamak gerekir."
+  },
+  "formuller": [
+    {"ad": "Beklenen frekans", "tex": "E_{ij} = \\frac{R_i \\times C_j}{n}", "aciklama": "Rᵢ i. satırın toplamı, Cⱼ j. sütunun toplamı, n toplam gözlem sayısıdır."},
+    {"ad": "Ki-kare istatistiği", "tex": "\\chi^2 = \\sum_{i}\\sum_{j} \\frac{(O_{ij} - E_{ij})^2}{E_{ij}}", "aciklama": "O gözlenen, E beklenen frekanstır. Uygulama bu formülü 2 × 2'den büyük tablolarda kullanır."},
+    {"ad": "Yates düzeltmeli ki-kare (2 × 2 tablo)", "tex": "\\chi^2_{Yates} = \\sum_{i}\\sum_{j} \\frac{(|O_{ij} - E_{ij}| - 0{,}5)^2}{E_{ij}}", "aciklama": "Uygulama sd = 1 olduğunda bunu kullanır. |O − E| 0,5'ten küçükse fark sıfıra indirilir."},
+    {"ad": "Serbestlik derecesi", "tex": "sd = (r - 1)(c - 1)", "aciklama": "r satır, c sütun kategorisi sayısıdır."},
+    {"ad": "Etki büyüklüğü (Cramér V)", "tex": "V = \\sqrt{\\frac{\\chi^2}{n \\times (\\min(r, c) - 1)}}", "aciklama": "2 × 2 tabloda φ (phi) katsayısına eşittir. Yaklaşık yorum (sd = 1 için): 0,1 küçük, 0,3 orta, 0,5 büyük. Uygulama V vermez; genellikle düzeltmesiz χ² ile elle hesaplanır."}
+  ],
+  "ornek": {
+    "aciklama": "Bir araştırmacı 30 üniversite öğrencisine uzaktan eğitimi yüz yüze eğitime tercih edip etmediklerini soruyor. Tercihin cinsiyete göre farklı olup olmadığını merak ediyor.",
+    "veri": {
+      "cinsiyet": ["Erkek", "Erkek", "Kadın", "Kadın", "Kadın", "Kadın", "Kadın", "Erkek", "Kadın", "Kadın", "Kadın", "Erkek", "Erkek", "Erkek", "Kadın", "Erkek", "Kadın", "Erkek", "Kadın", "Erkek", "Kadın", "Erkek", "Erkek", "Kadın", "Erkek", "Kadın", "Kadın", "Erkek", "Erkek", "Kadın"],
+      "tercih": ["Hayır", "Hayır", "Evet", "Hayır", "Evet", "Evet", "Evet", "Hayır", "Evet", "Hayır", "Hayır", "Evet", "Hayır", "Hayır", "Evet", "Hayır", "Evet", "Hayır", "Evet", "Hayır", "Evet", "Hayır", "Evet", "Hayır", "Evet", "Evet", "Evet", "Evet", "Evet", "Evet"]
+    },
+    "parametreler": {"sutun1": "cinsiyet", "sutun2": "tercih", "alfa": 0.05},
+    "adimlar": [
+      {"metin": "Çapraz tabloyu oluştur: Erkek – Evet 5, Erkek – Hayır 9 (toplam 14); Kadın – Evet 12, Kadın – Hayır 4 (toplam 16). Sütun toplamları: Evet 17, Hayır 13; n = 30."},
+      {"metin": "Beklenen frekansları hesapla; örneğin Erkek – Evet hücresi için:", "tex": "E_{11} = 14 \\times 17 / 30 \\approx 7{,}933"},
+      {"metin": "Diğer beklenen frekanslar: Erkek – Hayır 6,067; Kadın – Evet 9,067; Kadın – Hayır 6,933. Hepsi 5'ten büyük olduğu için varsayım sağlanıyor. 2 × 2 tabloda her hücrede |O − E| aynıdır:", "tex": "|O - E| = |5 - 7{,}933| \\approx 2{,}933"},
+      {"metin": "Tablo 2 × 2 olduğu için Yates düzeltmesi uygulanır; her hücrede (2,933 − 0,5)² ≈ 5,921 bulunur ve beklenen frekansa bölünüp toplanır:", "tex": "\\chi^2 = \\frac{5{,}921}{7{,}933} + \\frac{5{,}921}{6{,}067} + \\frac{5{,}921}{9{,}067} + \\frac{5{,}921}{6{,}933} \\approx 3{,}229"},
+      {"metin": "Serbestlik derecesi:", "tex": "sd = (2 - 1)(2 - 1) = 1"},
+      {"metin": "sd = 1 için p değeri yaklaşık 0,072'dir. p > 0,05 olduğundan H₀ reddedilmez."}
+    ],
+    "beklenen": {
+      "ki_kare": 3.2294,
+      "sd": 1,
+      "p": 0.072326,
+      "capraz_tablo.satirlar.0": "Erkek",
+      "capraz_tablo.sutunlar.0": "Evet",
+      "capraz_tablo.degerler.0.0": 5,
+      "capraz_tablo.degerler.0.1": 9,
+      "capraz_tablo.degerler.1.0": 12,
+      "capraz_tablo.degerler.1.1": 4
+    }
+  },
+  "yorum": [
+    "p ≤ α ise iki değişken arasında anlamlı bir ilişki vardır; ilişkinin yönünü görmek için gözlenen frekansların beklenenden hangi hücrelerde fazla, hangilerinde az olduğuna bak.",
+    "p > α ise ilişki anlamlı değildir; bu, değişkenlerin bağımsız olduğunu kanıtlamaz.",
+    "χ² testi ilişkinin varlığını gösterir, gücünü göstermez. Büyük örneklemlerde çok küçük ilişkiler bile anlamlı çıkabilir; bu yüzden Cramér V gibi bir etki büyüklüğü de raporlanmalıdır.",
+    "Örnekte kadınların 12/16'sı (%75), erkeklerin ise 5/14'ü (%36) uzaktan eğitimi tercih ediyor. Ancak Yates düzeltmeli χ²(1) = 3,23, p = 0,072 > 0,05 olduğu için ilişki anlamlı değil. Düzeltme yapılmasaydı χ² = 4,69, p = 0,030 çıkardı; küçük 2 × 2 tablolarda bu tür sınırda sonuçlar dikkatle, tercihen Fisher kesin testiyle de kontrol edilerek yorumlanmalıdır."
+  ],
+  "apa": "Cinsiyet ile uzaktan eğitim tercihi arasında anlamlı bir ilişki bulunmamıştır, χ²(1, N = 30) = 3,23, p = ,072, φ = ,40.",
+  "kod": {
+    "r": "cinsiyet <- c(\"Erkek\", \"Erkek\", \"Kadın\", \"Kadın\", \"Kadın\", \"Kadın\", \"Kadın\", \"Erkek\", \"Kadın\", \"Kadın\",\n              \"Kadın\", \"Erkek\", \"Erkek\", \"Erkek\", \"Kadın\", \"Erkek\", \"Kadın\", \"Erkek\", \"Kadın\", \"Erkek\",\n              \"Kadın\", \"Erkek\", \"Erkek\", \"Kadın\", \"Erkek\", \"Kadın\", \"Kadın\", \"Erkek\", \"Erkek\", \"Kadın\")\ntercih <- c(\"Hayır\", \"Hayır\", \"Evet\", \"Hayır\", \"Evet\", \"Evet\", \"Evet\", \"Hayır\", \"Evet\", \"Hayır\",\n            \"Hayır\", \"Evet\", \"Hayır\", \"Hayır\", \"Evet\", \"Hayır\", \"Evet\", \"Hayır\", \"Evet\", \"Hayır\",\n            \"Evet\", \"Hayır\", \"Evet\", \"Hayır\", \"Evet\", \"Evet\", \"Evet\", \"Evet\", \"Evet\", \"Evet\")\ntablo <- table(cinsiyet, tercih)\ntablo\n# 2 x 2 tabloda chisq.test varsayılan olarak Yates düzeltmesi yapar (correct = TRUE)\nsonuc <- chisq.test(tablo)\nsonuc\nsonuc$expected",
+    "python": "import pandas as pd\nfrom scipy import stats\n\ncinsiyet = [\"Erkek\", \"Erkek\", \"Kadın\", \"Kadın\", \"Kadın\", \"Kadın\", \"Kadın\", \"Erkek\", \"Kadın\", \"Kadın\",\n            \"Kadın\", \"Erkek\", \"Erkek\", \"Erkek\", \"Kadın\", \"Erkek\", \"Kadın\", \"Erkek\", \"Kadın\", \"Erkek\",\n            \"Kadın\", \"Erkek\", \"Erkek\", \"Kadın\", \"Erkek\", \"Kadın\", \"Kadın\", \"Erkek\", \"Erkek\", \"Kadın\"]\ntercih = [\"Hayır\", \"Hayır\", \"Evet\", \"Hayır\", \"Evet\", \"Evet\", \"Evet\", \"Hayır\", \"Evet\", \"Hayır\",\n          \"Hayır\", \"Evet\", \"Hayır\", \"Hayır\", \"Evet\", \"Hayır\", \"Evet\", \"Hayır\", \"Evet\", \"Hayır\",\n          \"Evet\", \"Hayır\", \"Evet\", \"Hayır\", \"Evet\", \"Evet\", \"Evet\", \"Evet\", \"Evet\", \"Evet\"]\ntablo = pd.crosstab(pd.Series(cinsiyet, name=\"cinsiyet\"), pd.Series(tercih, name=\"tercih\"))\nprint(tablo)\n# 2 x 2 tabloda correction=True (varsayılan) Yates düzeltmesidir\nsonuc = stats.chi2_contingency(tablo)\nprint(sonuc.statistic, sonuc.pvalue, sonuc.dof)\nprint(sonuc.expected_freq)",
+    "spss": "Analyze > Descriptive Statistics > Crosstabs\nRow: cinsiyet, Column: tercih\nStatistics: Chi-square, Phi and Cramer's V; Cells: Observed, Expected\nÇıktıda 2 × 2 tablo için \"Continuity Correction\" satırı Yates sonucudur.\n\n* Özet sayımlardan çalışmak için: 1 = Erkek, 2 = Kadın; 1 = Evet, 2 = Hayır.\nDATA LIST FREE / cinsiyet tercih sayi.\nBEGIN DATA\n1 1 5\n1 2 9\n2 1 12\n2 2 4\nEND DATA.\nWEIGHT BY sayi.\n\nCROSSTABS\n  /TABLES=cinsiyet BY tercih\n  /STATISTICS=CHISQ PHI\n  /CELLS=COUNT EXPECTED."
+  },
+  "alistirmalar": [
+    {"soru": "3 kategorili bir değişkenle 4 kategorili bir değişkenin çapraz tablosunda serbestlik derecesi kaçtır? Uygulama Yates düzeltmesi yapar mı?", "cevap": "sd = (3 − 1)(4 − 1) = 6. Yates düzeltmesi yalnızca sd = 1 (2 × 2 tablo) olduğunda uygulanır, bu tabloda yapılmaz."},
+    {"soru": "Satır toplamı 20, sütun toplamı 15 ve n = 60 olan hücrenin beklenen frekansı kaçtır?", "cevap": "E = 20 × 15 / 60 = 5."},
+    {"soru": "Örnekte düzeltmesiz χ² = 4,69 ise φ katsayısı kaçtır?", "cevap": "φ = √(4,69 / 30) ≈ 0,40; orta-büyük bir ilişki. Ancak Yates düzeltmeli test anlamlı çıkmadığından bu ilişki örnekleme şansıyla açıklanabilir."}
+  ],
+  "ileri": [
+    "Yates düzeltmesi 2 × 2 tablolarda testi daha tutucu yapar (p büyür). Örnekte düzeltmeli p = 0,072, düzeltmesiz p = 0,030'dur. Düzeltmenin gerekliliği tartışmalıdır; bazı yazarlar düzeltmesiz χ² ya da Fisher kesin testini önerir.",
+    "Beklenen frekanslar küçükse (2 × 2 tabloda 5'in altında hücre varsa) Fisher kesin testi kullanılmalıdır; örnekte Fisher p ≈ 0,063.",
+    "Anlamlı bir sonuçtan sonra hangi hücrelerin ilişkiye katkı yaptığını görmek için düzeltilmiş standartlaştırılmış artıklar ((O − E) / √(E(1 − Rᵢ/n)(1 − Cⱼ/n))) incelenir; mutlak değeri 1,96'dan büyük olanlar beklenenden anlamlı olarak saptığı düşünülen hücrelerdir.",
+    "Aynı kişiler iki kez sınıflandırıldıysa (ör. önce/sonra evet-hayır) gözlemler bağımsız değildir; ki-kare yerine McNemar testi kullanılır."
+  ],
+  "kaynaklar": [
+    {"kunye": "Pearson, K. (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. Philosophical Magazine, 50(302), 157–175.", "dogrulandi": false},
+    {"kunye": "Yates, F. (1934). Contingency tables involving small numbers and the χ² test. Supplement to the Journal of the Royal Statistical Society, 1(2), 217–235.", "dogrulandi": false},
+    {"kunye": "Agresti, A. (2007). An introduction to categorical data analysis (2. baskı). Wiley.", "dogrulandi": false},
+    {"kunye": "Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5. baskı). SAGE.", "dogrulandi": false}
+  ]
+}

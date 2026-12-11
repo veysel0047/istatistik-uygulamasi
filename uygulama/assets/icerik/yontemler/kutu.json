@@ -1,0 +1,81 @@
+{
+  "ad": "kutu",
+  "ozet": "Bir ya da daha fazla sayısal değişkenin medyanını, çeyreklerini, bıyıklarını ve aykırı değerlerini yan yana kutu grafiğiyle gösterir.",
+  "tanim": "Kutu grafiği (kutu-bıyık grafiği), Tukey'in önerdiği bir özet grafiktir. Kutunun alt ve üst kenarı birinci (Q1) ve üçüncü (Q3) çeyrek, içindeki çizgi medyandır; kutunun boyu çeyrekler arası açıklığı (ÇAA = Q3 − Q1) gösterir. Q1 − 1,5·ÇAA ve Q3 + 1,5·ÇAA sınırlarının dışında kalan değerler aykırı değer olarak tek tek işaretlenir. Bıyıklar, bu sınırların içinde kalan en küçük ve en büyük gözleme kadar uzanır. Uygulama çeyrekleri doğrusal ara değerlemeyle (R type 7, numpy \"linear\") hesaplar.",
+  "neden": [
+    "İki ya da daha fazla grubun (ör. iki sınıfın) merkezini ve yayılımını aynı eksende karşılaştırmak için.",
+    "Aykırı değerleri kurala dayalı, nesnel bir ölçütle belirlemek için.",
+    "Dağılımın çarpıklığını görmek için: medyan kutunun bir kenarına yakınsa ya da bir bıyık diğerinden çok uzunsa dağılım çarpıktır.",
+    "t-testi ve ANOVA öncesinde aykırı değer ve varyans eşitliği varsayımlarını görsel olarak kontrol etmek için."
+  ],
+  "varsayimlar": [
+    "Değişken en az sıralı ölçekte sayısal veridir. Grafik dağılım varsayımı gerektirmez; medyan ve çeyrekler aykırı değerlerden etkilenmez.",
+    "Her sütun kendi geçerli değerleriyle ayrı hesaplanır; gruplar farklı büyüklükte olabilir.",
+    "Küçük örneklemlerde (n < 10) çeyrekler birkaç değere dayanır ve hesaplama yöntemine göre değişir; grafiği ham değerlerle birlikte yorumla.",
+    "1,5·ÇAA kuralı bir işaretleme ölçütüdür; aykırı çıkan değer otomatik olarak hatalı değildir, incelenmesi gerekir."
+  ],
+  "hipotezler": null,
+  "formuller": [
+    {"ad": "Çeyrekler (doğrusal ara değerleme)", "tex": "h = (n-1)p + 1, \\quad Q_p = x_{(\\lfloor h \\rfloor)} + (h - \\lfloor h \\rfloor)\\left(x_{(\\lfloor h \\rfloor + 1)} - x_{(\\lfloor h \\rfloor)}\\right)", "aciklama": "Q1 için p = 0,25, medyan için p = 0,50, Q3 için p = 0,75."},
+    {"ad": "Çeyrekler arası açıklık", "tex": "\\text{ÇAA} = Q_3 - Q_1"},
+    {"ad": "Aykırı değer sınırları", "tex": "\\text{alt} = Q_1 - 1{,}5 \\cdot \\text{ÇAA}, \\quad \\text{üst} = Q_3 + 1{,}5 \\cdot \\text{ÇAA}", "aciklama": "Bu sınırlar (Tukey'in iç çitleri) grafikte çizilmez; yalnızca aykırı değerleri ve bıyık uçlarını belirler."},
+    {"ad": "Bıyık uçları", "tex": "\\text{alt bıyık} = \\min\\{x_i : x_i \\ge \\text{alt}\\}, \\quad \\text{üst bıyık} = \\max\\{x_i : x_i \\le \\text{üst}\\}"}
+  ],
+  "ornek": {
+    "aciklama": "İki sınıftaki 10'ar öğrencinin bir günde ödeve ayırdığı süre (dakika) kutu grafiğiyle karşılaştırılıyor.",
+    "veri": {
+      "sinif_a": [25, 30, 35, 40, 30, 45, 50, 35, 30, 90],
+      "sinif_b": [20, 35, 40, 45, 50, 55, 60, 40, 50, 65]
+    },
+    "parametreler": {"sutunlar": ["sinif_a", "sinif_b"]},
+    "adimlar": [
+      {"metin": "A sınıfını sırala: 25, 30, 30, 30, 35, 35, 40, 45, 50, 90. n = 10 için Q1 konumu h = 3,25, medyan 5,5, Q3 7,75:", "tex": "Q_1 = 30, \\quad \\tilde{x} = 35, \\quad Q_3 = 40 + 0{,}75 \\cdot 5 = 43{,}75"},
+      {"metin": "ÇAA ve aykırı değer sınırları:", "tex": "\\text{ÇAA} = 13{,}75, \\quad 30 - 20{,}625 = 9{,}375, \\quad 43{,}75 + 20{,}625 = 64{,}375"},
+      {"metin": "90 > 64,375 olduğundan 90 aykırı değerdir. Sınırlar içindeki en küçük değer 25, en büyük değer 50: bıyıklar 25 ile 50 arasındadır."},
+      {"metin": "B sınıfını sırala: 20, 35, 40, 40, 45, 50, 50, 55, 60, 65.", "tex": "Q_1 = 40, \\quad \\tilde{x} = 47{,}5, \\quad Q_3 = 50 + 0{,}75 \\cdot 5 = 53{,}75"},
+      {"metin": "B için ÇAA = 13,75; sınırlar 19,375 ve 74,375. Tüm değerler içeride kaldığından aykırı değer yoktur; bıyıklar 20 ile 65 arasındadır."}
+    ],
+    "beklenen": {
+      "kutular.0.q1": 30,
+      "kutular.0.medyan": 35,
+      "kutular.0.q3": 43.75,
+      "kutular.0.alt_biyik": 25,
+      "kutular.0.ust_biyik": 50,
+      "kutular.0.aykirilar.0": 90,
+      "kutular.1.q1": 40,
+      "kutular.1.medyan": 47.5,
+      "kutular.1.q3": 53.75,
+      "kutular.1.alt_biyik": 20,
+      "kutular.1.ust_biyik": 65,
+      "kutular.1.aykirilar": []
+    }
+  },
+  "yorum": [
+    "Medyan çizgilerini karşılaştır: bu, grupların tipik değerlerinin karşılaştırmasıdır. Kutuların büyük ölçüde örtüşmesi, farkın küçük olabileceğine işaret eder; kesin karar için bir hipotez testi gerekir.",
+    "Kutu boyları (ÇAA) yayılımı gösterir. Boyları çok farklı kutular, varyansların eşit olmadığını düşündürür.",
+    "Medyan kutunun alt kenarına yakınsa ve üst bıyık uzunsa dağılım sağa çarpıktır; tersi sola çarpıklık demektir.",
+    "Örnekte B sınıfının medyanı (47,5) A sınıfınınkinden (35) yüksek; iki sınıfın ÇAA'sı aynı (13,75). A sınıfındaki 90 dakikalık değer aykırıdır ve A'nın ortalamasını yukarı çeker; bu yüzden A için medyan daha uygun bir özettir."
+  ],
+  "apa": "Günlük ödev süresinin medyanı A sınıfında 35,00 dakika (ÇAA = 13,75), B sınıfında 47,50 dakikadır (ÇAA = 13,75; Şekil 1). A sınıfında 1,5·ÇAA ölçütüne göre bir aykırı değer (90 dakika) saptanmış, B sınıfında aykırı değer bulunmamıştır.",
+  "kod": {
+    "r": "sinif_a <- c(25, 30, 35, 40, 30, 45, 50, 35, 30, 90)\nsinif_b <- c(20, 35, 40, 45, 50, 55, 60, 40, 50, 65)\nboxplot(list(A = sinif_a, B = sinif_b), ylab = \"Süre (dakika)\")\n# Uygulamayla aynı çeyrekler (type 7); boxplot() ise Tukey menteşelerini kullanır\nquantile(sinif_a, c(0.25, 0.5, 0.75))\nquantile(sinif_b, c(0.25, 0.5, 0.75))\nboxplot.stats(sinif_a)$out",
+    "python": "import numpy as np\nimport matplotlib.pyplot as plt\n\nveri = {\n    \"sinif_a\": [25, 30, 35, 40, 30, 45, 50, 35, 30, 90],\n    \"sinif_b\": [20, 35, 40, 45, 50, 55, 60, 40, 50, 65],\n}\nfor ad, x in veri.items():\n    x = np.array(x)\n    q1, medyan, q3 = np.percentile(x, [25, 50, 75])\n    caa = q3 - q1\n    alt, ust = q1 - 1.5 * caa, q3 + 1.5 * caa\n    icerde = x[(x >= alt) & (x <= ust)]\n    aykiri = x[(x < alt) | (x > ust)]\n    print(ad, \"Q1:\", q1, \"medyan:\", medyan, \"Q3:\", q3,\n          \"bıyıklar:\", icerde.min(), icerde.max(), \"aykırı:\", aykiri.tolist())\n\nplt.boxplot(list(veri.values()), whis=1.5)\nplt.xticks([1, 2], list(veri.keys()))\nplt.ylabel(\"Süre (dakika)\")\nplt.show()",
+    "spss": "Analyze > Descriptive Statistics > Explore\nDependent List: sinif_a, sinif_b, Plots: Boxplots > Dependents together\n\nDATA LIST FREE / sinif_a sinif_b.\nBEGIN DATA\n25 20\n30 35\n35 40\n40 45\n30 50\n45 55\n50 60\n35 40\n30 50\n90 65\nEND DATA.\nEXAMINE VARIABLES=sinif_a sinif_b\n  /COMPARE VARIABLES\n  /PLOT=BOXPLOT\n  /STATISTICS=DESCRIPTIVES\n  /NOTOTAL."
+  },
+  "alistirmalar": [
+    {"soru": "A sınıfındaki 90 yerine 60 olsaydı aykırı değer kalır mıydı?", "cevap": "Hayır. Sıralı değerlerin ilk dokuzu değişmediği için Q1 = 30, Q3 = 43,75 ve üst sınır 64,375 olarak kalır; 60 < 64,375 olduğundan aykırı değildir ve üst bıyık 60'a uzanır."},
+    {"soru": "Bir grupta Q1 = 12 ve Q3 = 20 ise hangi değerler aykırı sayılır?", "cevap": "ÇAA = 20 − 12 = 8; alt sınır 12 − 1,5 · 8 = 0, üst sınır 20 + 1,5 · 8 = 32. 0'dan küçük ya da 32'den büyük değerler aykırıdır."},
+    {"soru": "Bir kutu grafiğinde medyan çizgisi kutunun alt kenarına çok yakın ve üst bıyık uzunsa dağılım hakkında ne söylenir?", "cevap": "Dağılım sağa çarpıktır: değerlerin çoğu küçük, birkaç büyük değer uzun bir sağ kuyruk oluşturur."}
+  ],
+  "ileri": [
+    "Tukey'in özgün tanımında kutu kenarları 'menteşe' (hinge) değerleridir: alt ve üst yarının medyanları. R'nin boxplot() fonksiyonu ve SPSS bu yöntemi kullanır; örnekte A sınıfı için üst menteşe 45, B için 55 çıkar (uygulamada Q3 = 43,75 ve 53,75). Küçük örneklemlerde kutular programdan programa biraz farklı görünebilir.",
+    "SPSS, 1,5·ÇAA ile 3·ÇAA arasındaki değerleri daire (aykırı), 3·ÇAA'nın ötesindekileri yıldız (uç değer) ile işaretler. Uygulama yalnızca 1,5·ÇAA ölçütünü kullanır.",
+    "Normal dağılımda 1,5·ÇAA kuralı gözlemlerin yaklaşık %0,7'sini aykırı olarak işaretler; büyük örneklemlerde birkaç aykırı değer görmek bu yüzden olağandır.",
+    "Çentikli kutu grafiğinde çentikler medyanın yaklaşık güven aralığını gösterir (medyan ± 1,58 · ÇAA / √n); iki çentik örtüşmüyorsa medyanların farklı olduğuna dair kaba bir kanıt vardır."
+  ],
+  "kaynaklar": [
+    {"kunye": "Tukey, J. W. (1977). Exploratory data analysis. Addison-Wesley.", "dogrulandi": false},
+    {"kunye": "McGill, R., Tukey, J. W., & Larsen, W. A. (1978). Variations of box plots. The American Statistician, 32(1), 12–16.", "dogrulandi": false},
+    {"kunye": "Hyndman, R. J., & Fan, Y. (1996). Sample quantiles in statistical packages. The American Statistician, 50(4), 361–365.", "dogrulandi": false}
+  ]
+}

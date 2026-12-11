@@ -1,0 +1,76 @@
+{
+  "ad": "histogram",
+  "ozet": "Sayısal bir değişkenin değer aralığını eşit genişlikte aralıklara böler ve her aralığa düşen gözlem sayısını çubukla gösterir.",
+  "tanim": "Histogram, sürekli bir değişkenin dağılımının biçimini gösteren grafiktir. Uygulama en küçük ile en büyük değer arasını seçilen sayıda (varsayılan 10) eşit genişlikte aralığa böler ve her aralıktaki gözlemleri sayar. Aralıklar soldan kapalı, sağdan açıktır: bir sınıra tam denk gelen değer sağdaki aralığa sayılır; yalnızca son aralık iki uçtan kapalıdır, böylece en büyük değer de sayılır. Çubukların yüksekliği frekansı (gözlem sayısını) gösterir.",
+  "neden": [
+    "Dağılımın simetrik mi, sağa ya da sola çarpık mı olduğunu bir bakışta görmek için.",
+    "Tek tepeli mi, iki tepeli mi (ör. iki farklı alt grubun karışımı) olduğunu fark etmek için.",
+    "t-testi veya ANOVA öncesinde normallik varsayımını Shapiro-Wilk testiyle birlikte görsel olarak değerlendirmek için.",
+    "Aykırı değerleri ve veri giriş hatalarını yakalamak için."
+  ],
+  "varsayimlar": [
+    "Değişken sayısaldır ve ideal olarak süreklidir. Kategorik veri için histogram değil çubuk grafik kullanılır.",
+    "Aralık sayısı grafiğin görünüşünü belirgin biçimde değiştirir: çok az aralık ayrıntıyı gizler, çok fazla aralık rastgele dalgalanmayı büyütür.",
+    "Küçük örneklemlerde (n < 20) histogramın biçimi güvenilir değildir; kutu grafiği veya nokta grafiği daha bilgilendiricidir.",
+    "Tüm değerler eşitse uygulama aralığı değerin 0,5 altından 0,5 üstüne kadar genişletir."
+  ],
+  "hipotezler": null,
+  "formuller": [
+    {"ad": "Aralık genişliği", "tex": "h = \\frac{x_{\\max} - x_{\\min}}{k}", "aciklama": "k, seçilen aralık sayısıdır (kutu_sayisi)."},
+    {"ad": "Aralık sınırları", "tex": "c_j = x_{\\min} + j \\cdot h, \\quad j = 0, 1, \\dots, k"},
+    {"ad": "Frekans", "tex": "f_j = \\#\\{\\, i : c_{j-1} \\le x_i < c_j \\,\\}, \\quad j = 1, \\dots, k", "aciklama": "Son aralık (j = k) sağdan da kapalıdır: cₖ₋₁ ≤ x ≤ cₖ. Frekansların toplamı n'dir."},
+    {"ad": "Sturges kuralı (aralık sayısı önerisi)", "tex": "k \\approx 1 + \\log_2 n", "aciklama": "Yaklaşık normal, orta büyüklükteki veriler için bir başlangıç noktasıdır; uygulama aralık sayısını kendisi seçmez."}
+  ],
+  "ornek": {
+    "aciklama": "Bir öğretmen 20 öğrencinin sınav puanlarının nasıl dağıldığını 5 aralıklı bir histogramla görmek istiyor.",
+    "veri": {"puan": [70, 58, 83, 45, 74, 65, 90, 61, 77, 72, 52, 68, 95, 80, 63, 71, 86, 67, 75, 78]},
+    "parametreler": {"sutun": "puan", "kutu_sayisi": 5},
+    "adimlar": [
+      {"metin": "En küçük değer 45, en büyük değer 95. Aralık genişliği:", "tex": "h = (95 - 45) / 5 = 10"},
+      {"metin": "Aralık sınırları:", "tex": "c = 45,\\ 55,\\ 65,\\ 75,\\ 85,\\ 95"},
+      {"metin": "Değerleri say. 45 ≤ x < 55: 45, 52 → 2. 55 ≤ x < 65: 58, 61, 63 → 3."},
+      {"metin": "65 ≤ x < 75: 65, 67, 68, 70, 71, 72, 74 → 7. Sınırdaki 65 bu aralığa, 75 bir sonrakine sayılır."},
+      {"metin": "75 ≤ x < 85: 75, 77, 78, 80, 83 → 5. 85 ≤ x ≤ 95: 86, 90, 95 → 3. Son aralık kapalı olduğu için 95 de sayılır."},
+      {"metin": "Kontrol: frekansların toplamı n'ye eşittir.", "tex": "2 + 3 + 7 + 5 + 3 = 20"}
+    ],
+    "beklenen": {
+      "sayilar.0": 2,
+      "sayilar.1": 3,
+      "sayilar.2": 7,
+      "sayilar.3": 5,
+      "sayilar.4": 3,
+      "sinirlar.0": 45,
+      "sinirlar.1": 55,
+      "sinirlar.2": 65,
+      "sinirlar.5": 95
+    }
+  },
+  "yorum": [
+    "En yüksek çubuk, değerlerin en çok yoğunlaştığı aralığı (tepe noktasını) gösterir.",
+    "Çubuklar tepenin iki yanında benzer biçimde azalıyorsa dağılım simetriktir. Sağda uzun bir kuyruk sağa çarpıklık, solda uzun bir kuyruk sola çarpıklık demektir.",
+    "Ana kütleden boşlukla ayrılmış tek tük çubuklar aykırı değer olabilir; kutu grafiğiyle doğrula.",
+    "Örnekte puanlar en çok 65–75 aralığında (7 öğrenci) toplanmış, iki yana doğru azalıyor: dağılım tek tepeli ve yaklaşık simetrik. Bu, normallik varsayımıyla uyumludur."
+  ],
+  "apa": "Sınav puanlarının dağılımı histogramla incelenmiştir (n = 20, 5 eşit genişlikte aralık; Şekil 1). Puanlar 45 ile 95 arasında değişmekte, en çok 65–75 aralığında yoğunlaşmaktadır (f = 7) ve dağılım tek tepeli, yaklaşık simetrik görünmektedir.",
+  "kod": {
+    "r": "puan <- c(70, 58, 83, 45, 74, 65, 90, 61, 77, 72, 52, 68, 95, 80, 63, 71, 86, 67, 75, 78)\n# right = FALSE: aralıklar soldan kapalı, son aralık iki uçtan kapalı (uygulamayla aynı)\nh <- hist(puan, breaks = seq(45, 95, by = 10), right = FALSE,\n          xlab = \"Puan\", ylab = \"Frekans\", main = \"\")\nh$breaks\nh$counts",
+    "python": "import numpy as np\nimport matplotlib.pyplot as plt\n\npuan = [70, 58, 83, 45, 74, 65, 90, 61, 77, 72, 52, 68, 95, 80, 63, 71, 86, 67, 75, 78]\nsayilar, sinirlar = np.histogram(puan, bins=5)\nprint(\"sınırlar:\", sinirlar)\nprint(\"sayılar:\", sayilar)\n\nplt.hist(puan, bins=5, edgecolor=\"black\")\nplt.xlabel(\"Puan\")\nplt.ylabel(\"Frekans\")\nplt.show()",
+    "spss": "Graphs > Chart Builder > Histogram (Simple)\n\nDATA LIST FREE / puan.\nBEGIN DATA\n70 58 83 45 74 65 90 61 77 72 52 68 95 80 63 71 86 67 75 78\nEND DATA.\nGGRAPH\n  /GRAPHDATASET NAME=\"graphdataset\" VARIABLES=puan\n  /GRAPHSPEC SOURCE=INLINE.\nBEGIN GPL\n  SOURCE: s=userSource(id(\"graphdataset\"))\n  DATA: puan=col(source(s), name(\"puan\"))\n  GUIDE: axis(dim(1), label(\"Puan\"))\n  GUIDE: axis(dim(2), label(\"Frekans\"))\n  ELEMENT: interval(position(summary.count(bin.rect(puan, binStart(45), binWidth(10)))))\nEND GPL."
+  },
+  "alistirmalar": [
+    {"soru": "Aynı veride aralık sayısı 10 seçilirse aralık genişliği kaç olur?", "cevap": "h = (95 − 45) / 10 = 5. Frekanslar 1, 1, 1, 2, 3, 4, 3, 2, 1, 2 olur; tepe 70–75 aralığına kayar, ama 20 gözlem için grafik daha dalgalı görünür."},
+    {"soru": "Değeri tam 75 olan bir öğrenci 65–75 aralığına mı, 75–85 aralığına mı sayılır?", "cevap": "75–85 aralığına. Aralıklar soldan kapalı, sağdan açıktır; yalnızca son aralık 95'i de içine alır."},
+    {"soru": "Sturges kuralına göre n = 20 için kaç aralık önerilir?", "cevap": "k ≈ 1 + log₂20 ≈ 1 + 4,32 = 5,32; yani 5 ya da 6 aralık. Örnekteki 5 aralık bu öneriye uygundur."}
+  ],
+  "ileri": [
+    "Aralık sayısı için başka kurallar da vardır: karekök kuralı (k ≈ √n), Scott kuralı (h ≈ 3,49 · s · n^(−1/3)) ve aykırı değerlere dayanıklı Freedman-Diaconis kuralı (h ≈ 2 · ÇAA · n^(−1/3)). numpy'de bins=\"sturges\", \"scott\" veya \"fd\" ile seçilebilir.",
+    "R'nin hist() fonksiyonu varsayılan olarak sağdan kapalı aralıklar (right = TRUE) ve 'güzel' yuvarlak sınırlar kullanır; bu yüzden aynı veriyle uygulamadan farklı çubuklar görebilirsin.",
+    "Farklı büyüklükteki grupları karşılaştırırken frekans yerine yoğunluk (frekans / (n · h)) kullan; böylece çubuk alanlarının toplamı 1 olur ve normal eğri üzerine çizilebilir.",
+    "Histogram aralık başlangıç noktasına da duyarlıdır. Pürüzsüz bir alternatif çekirdek yoğunluk tahminidir (KDE)."
+  ],
+  "kaynaklar": [
+    {"kunye": "Sturges, H. A. (1926). The choice of a class interval. Journal of the American Statistical Association, 21(153), 65–66.", "dogrulandi": false},
+    {"kunye": "Freedman, D., & Diaconis, P. (1981). On the histogram as a density estimator: L2 theory. Zeitschrift für Wahrscheinlichkeitstheorie und verwandte Gebiete, 57(4), 453–476.", "dogrulandi": false},
+    {"kunye": "Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5. baskı). SAGE.", "dogrulandi": false}
+  ]
+}

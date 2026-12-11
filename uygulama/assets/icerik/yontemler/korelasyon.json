@@ -1,0 +1,77 @@
+{
+  "ad": "korelasyon",
+  "ozet": "İki sayısal değişken arasındaki ilişkinin yönünü ve gücünü −1 ile +1 arasında bir katsayıyla özetler ve bu ilişkinin anlamlı olup olmadığını test eder.",
+  "tanim": "Korelasyon katsayısı, iki değişkenin birlikte nasıl değiştiğini gösterir. Pearson r, doğrusal ilişkiyi ölçer: iki değişkenin ortak değişimi (kovaryans), standart sapmalarının çarpımına bölünür. Spearman ρ ise değerleri sıralara çevirip aynı hesabı sıralar üzerinde yapar; böylece doğrusal olmasa da tek yönlü (monoton) ilişkileri yakalar ve aykırı değerlerden daha az etkilenir. Katsayının işareti yönü, mutlak değeri gücü verir; r = 0 doğrusal ilişki olmadığı anlamına gelir. Anlamlılık, n − 2 serbestlik dereceli t dağılımıyla değerlendirilir.",
+  "neden": [
+    "Öğrencilerin haftalık çalışma süresi ile sınav puanı arasında ilişki olup olmadığını görmek için.",
+    "Bir ölçeğin iki alt boyutunun birbiriyle ne kadar ilişkili olduğunu incelemek için.",
+    "Sıralı (ordinal) veriler, örneğin iki jürinin yarışmacılara verdiği sıralamalar arasındaki uyumu ölçmek için (Spearman).",
+    "Regresyon kurmadan önce hangi değişkenlerin birbiriyle ilişkili olduğunu keşfetmek için."
+  ],
+  "varsayimlar": [
+    "Gözlemler (satırlar) birbirinden bağımsızdır ve her satırda iki değişken aynı kişiye/birime aittir.",
+    "Pearson için iki değişken de aralıklı ya da oranlı ölçektedir; Spearman sıralı veriyle de kullanılabilir.",
+    "Pearson için ilişki doğrusaldır; bunu önce saçılım grafiğiyle kontrol et. Eğrisel ama tek yönlü bir ilişkide Spearman daha uygundur.",
+    "Pearson'un anlamlılık testi için iki değişken yaklaşık olarak birlikte normal dağılır; küçük örneklemlerde bu daha önemlidir.",
+    "Belirgin aykırı değer yoktur; tek bir uç nokta Pearson r'yi büyük ölçüde değiştirebilir.",
+    "Uygulama eksik değer içeren satırları atar; hesap en az 3 eksiksiz satırla yapılır."
+  ],
+  "hipotezler": {
+    "h0": "H_0: \\rho = 0",
+    "h1": "H_1: \\rho \\neq 0",
+    "aciklama": "ρ, anakütledeki korelasyondur. Uygulama çift yönlü test yapar. Spearman seçildiğinde aynı hipotezler sıralar arasındaki korelasyon (ρₛ) için kurulur."
+  },
+  "formuller": [
+    {"ad": "Pearson korelasyon katsayısı", "tex": "r = \\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum_{i=1}^{n}(x_i - \\bar{x})^2 \\sum_{i=1}^{n}(y_i - \\bar{y})^2}}", "aciklama": "Pay, çapraz çarpımlar toplamıdır (Sxy); payda, iki değişkenin kareler toplamlarının (Sxx, Syy) çarpımının kareköküdür."},
+    {"ad": "Test istatistiği", "tex": "t = \\frac{r\\sqrt{n-2}}{\\sqrt{1-r^2}}", "aciklama": "n − 2 serbestlik dereceli t dağılımıyla değerlendirilir."},
+    {"ad": "Serbestlik derecesi", "tex": "sd = n - 2"},
+    {"ad": "Spearman sıra korelasyonu (eşit değer yoksa)", "tex": "r_s = 1 - \\frac{6\\sum_{i=1}^{n} d_i^2}{n(n^2-1)}", "aciklama": "dᵢ, i. gözlemin iki değişkendeki sıraları arasındaki farktır. Uygulama, eşit değerlere ortalama sıra verip sıralar üzerinde Pearson r hesaplar; eşit değer yoksa sonuç bu formülle aynıdır."},
+    {"ad": "Belirlilik katsayısı", "tex": "r^2", "aciklama": "Bir değişkendeki varyansın, diğeriyle doğrusal ilişkiyle açıklanan oranı. Etki büyüklüğü için r'nin kendisi de kullanılır: 0,10 küçük, 0,30 orta, 0,50 büyük."}
+  ],
+  "ornek": {
+    "aciklama": "Bir öğretmen, 10 öğrencinin haftalık çalışma süresi (saat) ile dönem sonu sınav puanı arasında ilişki olup olmadığını inceliyor.",
+    "veri": {
+      "saat": [2, 4, 5, 6, 7, 8, 9, 10, 12, 14],
+      "puan": [55, 60, 58, 68, 70, 66, 75, 80, 78, 88]
+    },
+    "parametreler": {"x": "saat", "y": "puan", "yontem": "pearson", "alfa": 0.05},
+    "adimlar": [
+      {"metin": "Ortalamaları hesapla: çalışma süresi toplamı 77, puan toplamı 698, n = 10.", "tex": "\\bar{x} = 7{,}7 \\qquad \\bar{y} = 69{,}8"},
+      {"metin": "Ortalamadan sapmalarla çapraz çarpımlar ve kareler toplamlarını bul:", "tex": "S_{xy} = 334{,}4 \\qquad S_{xx} = 122{,}1 \\qquad S_{yy} = 1001{,}6"},
+      {"metin": "Pearson r:", "tex": "r = \\frac{334{,}4}{\\sqrt{122{,}1 \\cdot 1001{,}6}} = \\frac{334{,}4}{349{,}71} \\approx 0{,}956"},
+      {"metin": "Test istatistiği (sd = 10 − 2 = 8):", "tex": "t = \\frac{0{,}956\\sqrt{8}}{\\sqrt{1 - 0{,}914}} \\approx 9{,}24"},
+      {"metin": "sd = 8 için çift yönlü p değeri yaklaşık 0,000015'tir. p < 0,05 olduğundan H₀ reddedilir: ilişki anlamlıdır."},
+      {"metin": "Belirlilik katsayısı: puanlardaki varyansın yaklaşık %91'i çalışma süresiyle doğrusal olarak ilişkilidir.", "tex": "r^2 = 0{,}956^2 \\approx 0{,}914"}
+    ],
+    "beklenen": {"r": 0.9562, "p": 0.0000152, "n": 10, "yontem": "pearson"}
+  },
+  "yorum": [
+    "r'nin işareti yönü gösterir: pozitif r'de bir değişken arttıkça diğeri de artma eğilimindedir; negatif r'de azalma eğilimindedir.",
+    "|r|'nin büyüklüğü gücü gösterir. Cohen'in kaba ölçütleri: 0,10 küçük, 0,30 orta, 0,50 ve üzeri büyük. Bu sınırlar alana göre değişebilir.",
+    "p ≤ α ise anakütlede korelasyonun sıfırdan farklı olduğu sonucuna varılır. Anlamlılık ilişkinin güçlü olduğunu göstermez: çok büyük örneklemlerde r = 0,10 bile anlamlı çıkabilir.",
+    "Örnekte r = 0,956, p < 0,001: çalışma süresi ile sınav puanı arasında pozitif yönde, çok güçlü ve anlamlı bir doğrusal ilişki var. Bu, çalışmanın puanı artırdığını tek başına kanıtlamaz; korelasyon nedensellik değildir."
+  ],
+  "apa": "Haftalık çalışma süresi ile sınav puanı arasında pozitif yönde, güçlü ve anlamlı bir ilişki bulunmuştur, r(8) = ,96, p < ,001.",
+  "kod": {
+    "r": "saat <- c(2, 4, 5, 6, 7, 8, 9, 10, 12, 14)\npuan <- c(55, 60, 58, 68, 70, 66, 75, 80, 78, 88)\ncor.test(saat, puan, method = \"pearson\")\ncor.test(saat, puan, method = \"spearman\")",
+    "python": "from scipy import stats\n\nsaat = [2, 4, 5, 6, 7, 8, 9, 10, 12, 14]\npuan = [55, 60, 58, 68, 70, 66, 75, 80, 78, 88]\n\nr, p = stats.pearsonr(saat, puan)\nprint(f\"Pearson r = {r:.4f}, p = {p:.6f}\")\n\nrs, ps = stats.spearmanr(saat, puan)\nprint(f\"Spearman rho = {rs:.4f}, p = {ps:.6f}\")",
+    "spss": "Analyze > Correlate > Bivariate\nVariables: saat, puan\nCorrelation Coefficients: Pearson (ya da Spearman)\n\nDATA LIST FREE / saat puan.\nBEGIN DATA\n2 55\n4 60\n5 58\n6 68\n7 70\n8 66\n9 75\n10 80\n12 78\n14 88\nEND DATA.\n\nCORRELATIONS\n  /VARIABLES=saat puan\n  /PRINT=TWOTAIL NOSIG\n  /MISSING=PAIRWISE.\n\nNONPAR CORR\n  /VARIABLES=saat puan\n  /PRINT=SPEARMAN TWOTAIL NOSIG\n  /MISSING=PAIRWISE."
+  },
+  "alistirmalar": [
+    {"soru": "Aynı veride r = −0,956 çıksaydı ilişkinin gücü ve yönü hakkında ne söylerdin?", "cevap": "Güç aynı kalır (|r| = 0,956, çok güçlü); yön negatif olur: çalışma süresi arttıkça puan azalma eğiliminde olurdu."},
+    {"soru": "Örnekte iki değişkende de eşit değer yok ve sıra farklarının kareleri toplamı Σd² = 10. Spearman katsayısı kaçtır?", "cevap": "rₛ = 1 − 6 · 10 / (10 · 99) = 1 − 60 / 990 ≈ 0,939. Uygulamada yöntem olarak spearman seçince de bu değer çıkar."},
+    {"soru": "r = 0,30 olan bir ilişki, bir değişkendeki varyansın yüzde kaçını açıklar?", "cevap": "r² = 0,09; yani yaklaşık %9. Orta büyüklükte sayılan bir korelasyon bile varyansın küçük bir kısmını açıklar."}
+  ],
+  "ileri": [
+    "Pearson mu, Spearman mı? İlişki doğrusalsa ve aykırı değer yoksa Pearson daha güçlüdür. Veri sıralıysa, ilişki eğrisel ama tek yönlüyse ya da aykırı değerler varsa Spearman tercih edilir. Uygulama Spearman için p değerini t yaklaşımıyla hesaplar; çok küçük örneklemlerde bu değer yaklaşıktır.",
+    "Korelasyon nedensellik değildir. İki değişken, ikisini de etkileyen üçüncü bir değişken (ör. motivasyon) yüzünden ilişkili görünebilir. Neden-sonuç için deneysel desen ya da en azından kontrol değişkenleri gerekir.",
+    "Pearson r'nin %95 güven aralığı Fisher z dönüşümüyle bulunur: z = ½ ln[(1 + r) / (1 − r)], SE = 1 / √(n − 3). Örnekte aralık yaklaşık [0,82; 0,99].",
+    "Değişkenlerden birinin aralığı kısıtlıysa (ör. yalnızca yüksek puanlı öğrenciler) r olduğundan küçük çıkar. Aynı r değerine çok farklı saçılım desenleri karşılık gelebilir (Anscombe dörtlüsü); bu yüzden her zaman grafiğe bak."
+  ],
+  "kaynaklar": [
+    {"kunye": "Field, A. (2018). Discovering statistics using IBM SPSS Statistics (5. baskı). SAGE.", "dogrulandi": false},
+    {"kunye": "Pearson, K. (1896). Mathematical contributions to the theory of evolution. III. Regression, heredity, and panmixia. Philosophical Transactions of the Royal Society of London. Series A, 187, 253–318.", "dogrulandi": false},
+    {"kunye": "Spearman, C. (1904). The proof and measurement of association between two things. The American Journal of Psychology, 15(1), 72–101.", "dogrulandi": false},
+    {"kunye": "Anscombe, F. J. (1973). Graphs in statistical analysis. The American Statistician, 27(1), 17–21.", "dogrulandi": false}
+  ]
+}

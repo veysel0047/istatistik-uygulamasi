@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'cekirdek/ayarlar/ayarlar.dart';
+
 /// Sunucudan gelen sonucu gösterir: grafikler, tablolar ve tek tek değerler.
 class SonucEkrani extends StatelessWidget {
   final String baslik;
@@ -38,8 +40,10 @@ class SonucEkrani extends StatelessWidget {
   static String bicim(dynamic v) {
     if (v == null) return '–';
     if (v is double) {
-      if (v != 0 && v.abs() < 0.0001) return v.toStringAsExponential(3);
-      return v.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
+      // Seçilen basamakta sıfır görünecek kadar küçük sayılar bilimsel gösterimle yazılır.
+      final basamak = Ayarlar.ornek.ondalik;
+      if (v != 0 && v.abs() < math.pow(10, -basamak)) return v.toStringAsExponential(3);
+      return v.toStringAsFixed(basamak).replaceFirst(RegExp(r'\.?0+$'), '');
     }
     return v.toString();
   }
@@ -245,6 +249,7 @@ class _Sacilim extends StatelessWidget {
           child: LineChart(LineChartData(
             lineBarsData: [
               LineChartBarData(
+                show: Ayarlar.ornek.regresyonCizgisi,
                 spots: [FlSpot(minX, egim * minX + kes), FlSpot(maxX, egim * maxX + kes)],
                 color: cs.tertiary,
                 barWidth: 2,

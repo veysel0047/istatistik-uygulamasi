@@ -203,6 +203,20 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
 - **Yeni paket:** LaTeX için `flutter_math_fork` (önce Flutter 3.50 ile uyumu küçük bir denemeyle doğrulanır; uyumsuzsa formüller önceden SVG'ye çevrilip gösterilir).
 - **Riskler:** içerik hacmi büyük; akademik kaynakların doğrulanması gerekir (K4).
 - **Test:** içerik JSON şema testi (her yöntemde zorunlu sekmeler dolu mu), ayarların kalıcılık testi, yedek → geri yükle gidiş-dönüş testi.
+- **Yapılan (11.12.2026):**
+  - `cekirdek/ayarlar/ayarlar.dart`: vurgu rengi (6), yazı boyutu (sistemin üzerine çarpan), animasyonları azalt (sayfa geçişleri anında; sistem ayarıyla birleşir), ana sayfa kart/liste görünümü, kullanıcı modu, varsayılan α, ondalık basamak, histogram aralık sayısı, saçılımda regresyon doğrusu, varsayılana döndür.
+  - `cekirdek/depolama/yedek.dart`: tüm kayıtlar tek JSON dosyasına; geri yüklemeden önce onay ve dosya doğrulaması (geçersiz dosya hiçbir şeye dokunmaz).
+  - `moduller/yontem_detay/`: sekmeli yöntem sayfası (Genel · Formüller · Örnek · Yorum · Kod · Alıştırmalar · İleri). Mod: başlangıç → tanım, örnek, yorum, alıştırma; orta → + formül, hipotez, APA; ileri → + R/Python/SPSS kodu, ileri notlar; akademik → + kaynaklar. "Bu örnekle hesapla" örnek veriyi kullanıcının verisine dokunmadan hesaplar. Analiz formundaki kitap simgesinden açılır.
+  - `assets/icerik/yontemler/*.json`: 12 yöntem. `test/icerik_test.dart` her dosyada zorunlu bölümleri, LaTeX'in çözümlendiğini ve içerikteki sayıların uygulamanın hesabıyla tuttuğunu denetler; `test/icerik/python_kod_kontrol.py` Python kodlarını çalıştırır.
+- **Plandan fark:** 17 sekme yerine 7 sekmede toplandı (telefonda 17 sekme kullanılamaz); "Grafik" sekmesi yerine örnek hesap sonuç ekranında grafik gösterir. Rapor tercihleri Aşama 6'daki Rapor Merkezi'ne bırakıldı. JetBrains Mono paketlenmedi; kod sistem eş aralıklı yazı tipiyle gösterilir.
+- **Doğrulanması gereken:** kaynak künyelerinin hepsi "doğrulanmadı" işaretli (K4). R ve SPSS kodları gözden geçirildi ama çalıştırılmadı.
+- **İçerik yazılırken bulunan, Aşama 8'e kalan hesap eksikleri:**
+  - Sabit sütunla korelasyon, saçılım ve regresyonda açık hata yerine NaN/null ("p = nan") çıkıyor.
+  - Welch t-testi serbestlik derecesini, ANOVA serbestlik derecelerini ve etki büyüklüğünü döndürmüyor (APA raporu yazmak için gerekli).
+  - Regresyon α almıyor, yorum üretmiyor; katsayı güven aralığı yok.
+  - Ki-karede beklenen frekans < 5 uyarısı yok; 2×2'de Yates otomatik.
+  - Çarpıklık/basıklık düzeltilmemiş g1/g2 (SPSS G1/G2 verir); sonuç ekranı hangisi olduğunu söylemiyor.
+  - Shapiro-Wilk n > 5000 için uyarı yok.
 
 ### Aşama 6 — Yeni modüller (her biri ayrı onayla, ayrı alt aşama)
 Önerilen sıra (bağımlılık ve fayda sırasına göre):
