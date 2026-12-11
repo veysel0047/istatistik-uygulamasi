@@ -256,7 +256,13 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
    - Test: `test/akademi_test.dart` (içerik şeması, LaTeX, her bağlantının çözülmesi, Türkçe sıralama, kaynakça, 360 dp ders ve kütüphane akışı), ana sayfada Öğren sekmesi.
    - **Doğrulanması gereken (K4):** ders ve terim metinlerini ben yazdım.
    - Kapsam dışı: parametrik olmayan testler (derste "henüz yok" diye belirtildi), ders içi etkileşimli hesap, aralıklı tekrar.
-7. **Akademik Rapor Merkezi** — analiz sonuçlarından APA 7 metin ve tablo; PDF dışa aktarma (yeni paket: `pdf`).
+7. **Akademik Rapor Merkezi** ✅ (12.12.2026) — analiz sonuçlarından APA 7 metin ve tablo; PDF dışa aktarma (yeni paket: `pdf`).
+   - `cekirdek/rapor/apa.dart`: 12 analizin her biri için Türkçe APA 7 cümlesi (M, SS, n, sd, test istatistiği, p, etki büyüklüğü: d, dz, η², Cramér V, R²) ve gereken yerde tablo (betimsel, grup istatistikleri, çapraz tablo, regresyon katsayıları). APA sayı biçimi: ondalık virgül, 1'i aşamayan değerlerde baştaki sıfır yok, "p < ,001". Sonuç haritası sunucuyla aynı kaldığı için eksik değerler analiz anındaki veriden hesaplanır.
+   - Rapor analiz çalışınca geçmiş kaydına anlık görüntü olarak yazılır (veri sonra değişse de rapor değişmez); eski kayıtlar listede yok, not gösterilir.
+   - `moduller/rapor/`: geçmişten bölüm seçme, rapor başlığı, kâğıt görünümünde önizleme (tablolar sırayla numaralanır), "Metni kopyala" (tablolar sekmeyle), PDF (A4, 2,54 cm kenar, APA tablo çizgileri, sayfa numarası; Inter yazı tipi uygulamayla gelir). PDF yalnız kullanıcının seçtiği yere kaydedilir.
+   - Test: `test/rapor/apa_test.dart` (12 analizin metni yöntem sayfalarındaki doğrulanmış APA örnekleriyle aynı istatistikleri verir, sayı biçimleri, tablo genişliği), `test/rapor/rapor_merkezi_test.dart` (geçmişte saklama, tablo numaraları, PDF üretimi ve yazı tipinin rapordaki her karakteri içermesi, 360 dp ekran, kopyalama, boş durum).
+   - **Bilinen sınır:** Inter'in italik kesimi paketlenmediğinden PDF'te istatistik simgeleri ve tablo başlığı italik değil (önizlemede tablo başlığı italik). PDF kaydetme tarayıcıda denenmedi (indirme izni gerektirir); üretimi testte doğrulandı.
+   - Kapsam dışı: Word (.docx) çıktısı, şekillerin rapora eklenmesi, kaynakça bölümü.
 8. **Akıllı Asistan** (K2'ye göre) ve **Kod Laboratuvarı** (K3'e göre).
 9. **Makine Öğrenmesi** — lojistik regresyon, k-ortalamalar, karar ağacı, PCA (sunucuda scikit-learn; kullanıcı onayıyla).
 - **Test:** her modül için hesaplama testleri + widget testleri.

@@ -7,7 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 typedef SonKullanim = ({String ad, String baslik, DateTime zaman});
 
 /// Çalıştırılmış bir analizin sonucu; veri sonradan değişse de sonuç olduğu gibi yeniden açılır.
-typedef GecmisKaydi = ({String ad, String baslik, DateTime zaman, Map<String, dynamic> sonuc});
+/// [rapor]: analiz anında üretilen APA metni ve tablosu (`ApaRaporu.toJson`); eski kayıtlarda yok.
+typedef GecmisKaydi = ({String ad, String baslik, DateTime zaman, Map<String, dynamic> sonuc, Map<String, dynamic>? rapor});
 
 /// Kullanıcının kalıcı tercihleri: favoriler, son kullanılanlar, ana sayfa modül düzeni.
 class Tercihler extends ChangeNotifier {
@@ -50,6 +51,7 @@ class Tercihler extends ChangeNotifier {
             baslik: e['baslik'] as String,
             zaman: DateTime.parse(e['zaman'] as String),
             sonuc: e['sonuc'] as Map<String, dynamic>,
+            rapor: e['rapor'] as Map<String, dynamic>?,
           ),
       ]);
     } catch (_) {
@@ -78,7 +80,8 @@ class Tercihler extends ChangeNotifier {
       for (final s in sonKullanilanlar) {'ad': s.ad, 'baslik': s.baslik, 'zaman': s.zaman.toIso8601String()},
     ]));
     await p.setString('analiz_gecmisi', jsonEncode([
-      for (final g in gecmis) {'ad': g.ad, 'baslik': g.baslik, 'zaman': g.zaman.toIso8601String(), 'sonuc': g.sonuc},
+      for (final g in gecmis)
+        {'ad': g.ad, 'baslik': g.baslik, 'zaman': g.zaman.toIso8601String(), 'sonuc': g.sonuc, 'rapor': ?g.rapor},
     ]));
     await p.setStringList('modul_sirasi', modulSirasi);
     await p.setStringList('modul_gizli', gizliModuller.toList());
@@ -99,7 +102,8 @@ class Tercihler extends ChangeNotifier {
   }
 
   /// [sonuc] verilirse analiz geçmişine de eklenir (en yeni başta, en çok [azamiGecmis] kayıt).
-  Future<void> kullanildi(String ad, String baslik, {DateTime? zaman, Map<String, dynamic>? sonuc}) {
+  Future<void> kullanildi(String ad, String baslik,
+      {DateTime? zaman, Map<String, dynamic>? sonuc, Map<String, dynamic>? rapor}) {
     zaman ??= DateTime.now();
     sonKullanilanlar
       ..removeWhere((s) => s.ad == ad)
@@ -108,7 +112,13 @@ class Tercihler extends ChangeNotifier {
     if (sonuc != null) {
       // JSON'a yazılamayan (NaN gibi) bir sonuç tüm geçmişin kaydını bozmasın; o kayıt atlanır.
       try {
-        gecmis.insert(0, (ad: ad, baslik: baslik, zaman: zaman, sonuc: jsonDecode(jsonEncode(sonuc)) as Map<String, dynamic>));
+        gecmis.insert(0, (
+          ad: ad,
+          baslik: baslik,
+          zaman: zaman,
+          sonuc: jsonDecode(jsonEncode(sonuc)) as Map<String, dynamic>,
+          rapor: rapor,
+        ));
         if (gecmis.length > azamiGecmis) gecmis.removeRange(azamiGecmis, gecmis.length);
       } on JsonUnsupportedObjectError {
         // atla

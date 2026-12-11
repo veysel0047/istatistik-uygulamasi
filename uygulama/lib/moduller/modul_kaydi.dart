@@ -6,6 +6,7 @@ import 'dagilimlar/dagilimlar_ekrani.dart';
 import 'grafik_studyosu/grafik_studyosu.dart';
 import 'hesaplayicilar/hesaplayicilar_ekrani.dart';
 import 'kutuphane/kutuphane_ekrani.dart';
+import 'rapor/rapor_merkezi.dart';
 import 'simulasyon/simulasyon_ekrani.dart';
 
 /// Ana sayfadaki bir çalışma alanı. Yalnız çalışan modüller kayıtlıdır (plan K6): sahte kart yok.
@@ -93,6 +94,14 @@ final List<Modul> moduller = [
     ikon: Icons.local_library_outlined,
     renk: kutuphaneRengi,
     ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const KutuphaneEkrani())),
+  ),
+  Modul(
+    kimlik: 'rapor',
+    ad: 'Akademik Rapor Merkezi',
+    aciklama: 'Analiz sonuçlarından APA 7 metin ve tablo, PDF',
+    ikon: Icons.description_outlined,
+    renk: raporRengi,
+    ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const RaporMerkezi())),
   ),
 ];
 

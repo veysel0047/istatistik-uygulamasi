@@ -7,6 +7,7 @@ import 'cekirdek/bilesenler/bolum_basligi.dart';
 import 'cekirdek/bilesenler/durumlar.dart';
 import 'cekirdek/depolama/veri_deposu.dart';
 import 'cekirdek/hesap/analizler.dart';
+import 'cekirdek/rapor/apa.dart';
 import 'cekirdek/tasarim/tokenlar.dart';
 import 'kabuk.dart';
 import 'moduller/yontem_detay/yontem_detay.dart';
@@ -184,7 +185,13 @@ class _AnalizFormuState extends State<AnalizFormu> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.mesaj)));
       return;
     }
-    Tercihler.ornek.kullanildi(ad, baslik, sonuc: sonuc);
+    Map<String, dynamic>? rapor;
+    try {
+      rapor = apaRaporu(ad, baslik, widget.veri, degerler, sonuc).toJson();
+    } catch (_) {
+      // Rapor üretilemezse (ör. NaN içeren sonuç) analiz yine gösterilir; yalnız Rapor Merkezi'nde yer almaz.
+    }
+    Tercihler.ornek.kullanildi(ad, baslik, sonuc: sonuc, rapor: rapor);
     Navigator.push(context, MaterialPageRoute(builder: (_) => SonucEkrani(baslik: baslik, sonuc: sonuc)));
   }
 
