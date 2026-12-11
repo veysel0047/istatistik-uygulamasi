@@ -220,7 +220,10 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
 
 ### Aşama 6 — Yeni modüller (her biri ayrı onayla, ayrı alt aşama)
 Önerilen sıra (bağımlılık ve fayda sırasına göre):
-1. **Olasılık Dağılımları** — normal, t, χ², F, binom, Poisson, üstel, düzgün: yoğunluk grafiği, olasılık ve kritik değer hesabı. (4a'daki motoru kullanır.)
+1. **Olasılık Dağılımları** ✅ (11.12.2026) — normal, t, χ², F, binom, Poisson, üstel, düzgün: yoğunluk grafiği, olasılık ve kritik değer hesabı. (4a'daki motoru kullanır.)
+   - `cekirdek/hesap/olasilik.dart`: yoğunluk, P(X ≤ x), P(X ≥ x), P(a ≤ X ≤ b), ters (kantil); kesiklide uçlar dahil. t'nin merkezinde ve üst kuyruklarda hassasiyet kaybı olmasın diye ayrı formüller.
+   - `moduller/dagilimlar/`: dağılım seçimi, parametreler, 4 hesap türü (kritik değerde sol / sağ / iki yönlü), taralı grafik (kesiklide çubuk), ortalama/varyans. Girdi değiştikçe anında hesaplar.
+   - Test: `test/hesap/olasilik_referans_uret.py` ile scipy'den 19 dağılım × yoğunluk/bdf/üst/ters/moment (göreli hata 1e-9, ters 1e-8); widget testleri.
 2. **İstatistiksel Hesaplayıcılar** — örneklem büyüklüğü, güç analizi, güven aralığı, z/t/χ²/F tabloları, etki büyüklüğü (Cohen d, η², Cramér V).
 3. **Veri Yönetimi (tamamı)** — tablo düzenleme, değişken türü, eksik veri, aykırı değer, filtre, sıralama, dönüştürme, analiz geçmişi, SPSS `.sav` aktarımı (sunucuda `pyreadstat`, kullanıcı onayıyla).
 4. **Grafik Stüdyosu (tamamı)** — başlık, renk, eksen, etiket, çizgi kalınlığı, gösterge, çıktı boyutu; yakınlaştırma/kaydırma/nokta inceleme; PNG dışa aktarma.
