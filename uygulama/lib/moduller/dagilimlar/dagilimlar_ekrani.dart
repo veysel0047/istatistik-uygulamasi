@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../cekirdek/ayarlar/ayarlar.dart';
 import '../../cekirdek/bilesenler/bolum_basligi.dart';
 import '../../cekirdek/bilesenler/modul_karti.dart';
+import '../../cekirdek/grafik/grafik_cizimleri.dart';
 import '../../cekirdek/hesap/olasilik.dart';
 import '../../cekirdek/tasarim/tokenlar.dart';
 import '../../sonuc_ekrani.dart';
@@ -249,12 +250,6 @@ class _DagilimlarEkraniState extends State<DagilimlarEkrani> {
   }
 }
 
-/// Aralığı yaklaşık 6 parçaya bölen 1, 2, 2,5 ya da 5 × 10ⁿ adım.
-double _guzelAdim(double aralik) {
-  final ham = aralik / 6, us = math.pow(10, (math.log(ham) / math.ln10).floor()).toDouble();
-  return [1, 2, 2.5, 5, 10].map((m) => m * us).firstWhere((a) => a >= ham);
-}
-
 /// Yoğunluk eğrisi (kesiklide çubuklar); [bolgeler] içindeki alan taranır.
 class _Grafik extends StatelessWidget {
   final Dagilim d;
@@ -287,7 +282,7 @@ class _Grafik extends StatelessWidget {
       }
       final ks = [for (var k = lo; k <= hi; k++) k];
       // Çubuk grafikte her çubuğun etiketi vardır; yalnız yuvarlak adımdakiler yazılır.
-      final kAdim = math.max(1, _guzelAdim(ks.length.toDouble()).round());
+      final kAdim = math.max(1, guzelAdim(ks.length.toDouble()).round());
       final cubukEksen = eksen(1);
       return BarChart(BarChartData(
         titlesData: cubukEksen.copyWith(
@@ -343,7 +338,7 @@ class _Grafik extends StatelessWidget {
       minY: 0,
       maxY: ustY,
       clipData: const FlClipData.all(),
-      titlesData: eksen(_guzelAdim(hi - lo)),
+      titlesData: eksen(guzelAdim(hi - lo)),
       borderData: FlBorderData(show: false),
       gridData: const FlGridData(drawVerticalLine: false),
       lineTouchData: const LineTouchData(enabled: false),

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istatistik_app/cekirdek/ayarlar/tercihler.dart';
 import 'package:istatistik_app/cekirdek/bilesenler/modul_karti.dart';
 import 'package:istatistik_app/cekirdek/depolama/veri_deposu.dart';
+import 'package:istatistik_app/cekirdek/grafik/grafik_cizimleri.dart';
 import 'package:istatistik_app/kabuk.dart';
 import 'package:istatistik_app/main.dart';
 import 'package:istatistik_app/moduller/ana_sayfa/ana_sayfa.dart';
@@ -52,7 +53,7 @@ void main() {
     expect(Kabuk.sekme.value, Sekme.anaSayfa.index);
   });
 
-  testWidgets('Grafik Stüdyosu: üç grafik kartı, her biri kendi formunu açar', (t) async {
+  testWidgets('Grafik Stüdyosu: üç grafik kartı, her biri düzenleyicide açılır', (t) async {
     VeriDeposu.ornek.ekle({'x': [1, 2, 2, 3, 9]});
     await ac(t);
     await t.tap(find.text('Grafik Stüdyosu'));
@@ -63,10 +64,9 @@ void main() {
     }
     await t.tap(find.text('Kutu grafiği'));
     await t.pumpAndSettle();
-    await t.tap(find.widgetWithText(FilterChip, 'x'));
-    await t.tap(find.text('Hesapla'));
-    await t.pumpAndSettle();
-    expect(find.byType(CustomPaint), findsWidgets);
+    // İlk sayısal sütun seçili gelir; grafik hesapla demeden çizilir.
+    expect(find.byType(KutuGrafigi), findsOneWidget);
+    expect(find.text('PNG'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 

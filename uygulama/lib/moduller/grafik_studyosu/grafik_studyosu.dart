@@ -7,6 +7,7 @@ import '../../cekirdek/depolama/veri_deposu.dart';
 import '../../cekirdek/hesap/analizler.dart';
 import '../../cekirdek/tasarim/tokenlar.dart';
 import '../../kabuk.dart';
+import 'grafik_editoru.dart';
 
 const grafikRengi = Color(0xFFC026D3);
 
@@ -16,7 +17,7 @@ List<Map<String, dynamic>> get grafikler => [
         if (a['kategori'] == 'Grafikler') a,
     ];
 
-/// Grafik Stüdyosu (ilk hâli): her grafik kendi kartından kendi formuna ve sonuç ekranına açılır.
+/// Grafik Stüdyosu: her grafik kartı canlı önizlemeli düzenleyiciyi açar (görünüm, yakınlaştırma, PNG).
 class GrafikStudyosu extends StatelessWidget {
   const GrafikStudyosu({super.key});
 
@@ -55,7 +56,10 @@ class GrafikStudyosu extends StatelessWidget {
                   ikon: analizIkonu(g['ad'] as String),
                   renk: grafikRengi,
                   genis: true,
-                  onTap: () => analizAc(context, g),
+                  // Veri yoksa analizAc "önce veri ekle" uyarısını gösterir.
+                  onTap: () => VeriDeposu.ornek.bos
+                      ? analizAc(context, g)
+                      : Navigator.push(context, MaterialPageRoute(builder: (_) => GrafikEditoru(tanim: g))),
                 ),
             ],
           ),

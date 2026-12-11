@@ -236,7 +236,12 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
    - Düzeltme: sütun düzenleme ekranı eksik değerleri atıp sütunu kısaltıyordu (satırlar kayıyordu); artık korunuyor. Dar ekranda iki taşma giderildi.
    - Test: `test/veri_islemleri_test.dart`, `test/veri_yonetimi_test.dart` (360 dp genişlikte), sunucuda SPSS testleri.
    - Kapsam dışı: veriyi dosyaya kaydetme (hâlâ SharedPreferences), değişken ölçek düzeyi (sıralı/nominal) etiketi, birden çok koşullu filtre.
-4. **Grafik Stüdyosu (tamamı)** — başlık, renk, eksen, etiket, çizgi kalınlığı, gösterge, çıktı boyutu; yakınlaştırma/kaydırma/nokta inceleme; PNG dışa aktarma.
+4. **Grafik Stüdyosu (tamamı)** ✅ (11.12.2026) — başlık, renk, eksen, etiket, çizgi kalınlığı, gösterge, çıktı boyutu; yakınlaştırma/kaydırma/nokta inceleme; PNG dışa aktarma.
+   - `cekirdek/grafik/grafik_cizimleri.dart`: histogram, kutu ve saçılım çizimleri sonuç ekranından buraya taşındı; `GrafikStili` (başlık, eksen adları, renk, çizgi kalınlığı, nokta boyutu, ızgara, gösterge, regresyon doğrusu) alır. Sonuç ekranı aynı çizimleri varsayılan stille kullanır. Kutu grafiğine sol eksen ve ızgara eklendi.
+   - `moduller/grafik_studyosu/grafik_editoru.dart`: canlı önizlemeli düzenleyici (geniş ekranda yan yana, dar ekranda önizleme üstte sabit). Sütun seçimi, histogramda kutu sayısı, yakınlaştırma/kaydırma (histogramda yalnız yatay; fl_chart sınırı), dokununca değer (kutuda beş sayı özeti), "açık zemin" ile koyu temada da beyaz çıktı.
+   - PNG: oran 4:3 / 16:9 / 1:1, genişlik 1200 / 1800 / 2400 px; önizlemede görünen hâli (yakınlaştırma dahil) kaydedilir.
+   - Test: `test/grafik_editoru_test.dart` (PNG boyutu IHDR'den doğrulanır).
+   - Kapsam dışı: elle eksen aralığı (yakınlaştırma karşılıyor), SVG/PDF çıktı, stilin kaydedilmesi.
 5. **Simülasyon Laboratuvarı** — merkezî limit teoremi, örnekleme dağılımı, büyük sayılar yasası, güven aralığı kapsamı.
 6. **İstatistik Akademisi + Kütüphane** — dersler, terimler sözlüğü, yöntem kartları.
 7. **Akademik Rapor Merkezi** — analiz sonuçlarından APA 7 metin ve tablo; PDF dışa aktarma (yeni paket: `pdf`).
