@@ -242,7 +242,11 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
    - PNG: oran 4:3 / 16:9 / 1:1, genişlik 1200 / 1800 / 2400 px; önizlemede görünen hâli (yakınlaştırma dahil) kaydedilir.
    - Test: `test/grafik_editoru_test.dart` (PNG boyutu IHDR'den doğrulanır).
    - Kapsam dışı: elle eksen aralığı (yakınlaştırma karşılıyor), SVG/PDF çıktı, stilin kaydedilmesi.
-5. **Simülasyon Laboratuvarı** — merkezî limit teoremi, örnekleme dağılımı, büyük sayılar yasası, güven aralığı kapsamı.
+5. **Simülasyon Laboratuvarı** ✅ (11.12.2026) — merkezî limit teoremi, örnekleme dağılımı, büyük sayılar yasası, güven aralığı kapsamı.
+   - `cekirdek/hesap/simulasyon.dart`: parametreleri bilinen 5 kitle (normal, düzgün, üstel, iki tepeli, Bernoulli), Box–Muller, tohumlu `Random` (aynı tohum aynı sonuç), örnekleme dağılımı (ortalama / medyan / varyans), yürüyen ortalama, t güven aralıkları ve kapsama.
+   - `moduller/simulasyon/`: 4 deney; her biri kısa açıklama, kitle ve n / tekrar / güven denetimleri, grafikler (kitle şekli, yoğunluk ölçekli histogram + MLT'de N(μ, σ/√n) eğrisi, üç yürüyen ortalama, 100 aralık), gözlenen ve teorik değerler, "Yeniden örnekle". Açıklama metinleri benim yazdığım; akademik doğrulama kullanıcıda (K4).
+   - Test: `test/simulasyon_test.dart` (kitle momentleri, yoğunluk integrali, MLT'de σ/√n, varyansın yansızlığı, BSY, normalde ≈%95 kapsama, üstelde küçük n'de altında), `test/simulasyon_ekrani_test.dart` (360 dp).
+   - Kapsam dışı: kullanıcının kendi verisinden yeniden örnekleme (bootstrap), animasyonlu adım adım örnekleme.
 6. **İstatistik Akademisi + Kütüphane** — dersler, terimler sözlüğü, yöntem kartları.
 7. **Akademik Rapor Merkezi** — analiz sonuçlarından APA 7 metin ve tablo; PDF dışa aktarma (yeni paket: `pdf`).
 8. **Akıllı Asistan** (K2'ye göre) ve **Kod Laboratuvarı** (K3'e göre).

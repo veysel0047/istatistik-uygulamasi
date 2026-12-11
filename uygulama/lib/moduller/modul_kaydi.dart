@@ -4,6 +4,7 @@ import '../kabuk.dart';
 import 'dagilimlar/dagilimlar_ekrani.dart';
 import 'grafik_studyosu/grafik_studyosu.dart';
 import 'hesaplayicilar/hesaplayicilar_ekrani.dart';
+import 'simulasyon/simulasyon_ekrani.dart';
 
 /// Ana sayfadaki bir çalışma alanı. Yalnız çalışan modüller kayıtlıdır (plan K6): sahte kart yok.
 class Modul {
@@ -66,6 +67,14 @@ final List<Modul> moduller = [
     ikon: Icons.calculate_outlined,
     renk: hesaplayiciRengi,
     ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const HesaplayicilarEkrani())),
+  ),
+  Modul(
+    kimlik: 'simulasyon',
+    ad: 'Simülasyon Laboratuvarı',
+    aciklama: 'Merkezî limit teoremi, örnekleme dağılımı, büyük sayılar, güven aralığı kapsamı',
+    ikon: Icons.casino_outlined,
+    renk: simulasyonRengi,
+    ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const SimulasyonLab())),
   ),
 ];
 
