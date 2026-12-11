@@ -10,6 +10,7 @@
     {
       "name": "uygulama-web",
       "runtimeExecutable": "C:\\Users\\KOLUMAN\\dev\\flutter\\bin\\flutter.bat",
+      "cwd": "C:\\Users\\KOLUMAN\\Desktop\\istatistik-uygulamasi\\uygulama",
       "runtimeArgs": ["run", "-d", "web-server", "--web-port", "8080", "--target", "C:\\Users\\KOLUMAN\\Desktop\\istatistik-uygulamasi\\uygulama\\lib\\main.dart"],
       "port": 8080
     }

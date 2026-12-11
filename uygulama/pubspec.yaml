@@ -63,6 +63,18 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Inter (SIL OFL 1.1, assets/fontlar/Inter-LICENSE.txt) — uygulamayla gelir, internet gerekmez.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fontlar/Inter-Regular.ttf
+        - asset: assets/fontlar/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fontlar/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fontlar/Inter-Bold.ttf
+          weight: 700
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

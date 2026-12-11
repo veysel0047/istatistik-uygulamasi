@@ -1,31 +1,53 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'cekirdek/bilesenler/durumlar.dart';
 import 'sonuc_ekrani.dart';
 
 /// Sunucudaki analiz listesini gösterir. Sunucuya yeni analiz eklenince burada kendiliğinden çıkar.
-class AnalizListesi extends StatelessWidget {
+class AnalizListesi extends StatefulWidget {
   final Map<String, List<dynamic>> veri;
   const AnalizListesi({super.key, required this.veri});
 
   @override
+  State<AnalizListesi> createState() => _AnalizListesiState();
+
+  static IconData _ikon(String ad) => switch (ad) {
+        'histogram' => Icons.bar_chart,
+        'kutu' => Icons.candlestick_chart,
+        'sacilim' => Icons.scatter_plot,
+        'korelasyon' || 'regresyon' => Icons.show_chart,
+        'tanimlayici' => Icons.table_chart,
+        _ => Icons.science,
+      };
+}
+
+class _AnalizListesiState extends State<AnalizListesi> {
+  late Future<List<Map<String, dynamic>>> _liste = Api.analizler();
+
+  @override
   Widget build(BuildContext context) {
+    final veri = widget.veri;
     return Scaffold(
       appBar: AppBar(title: const Text('Analiz seç')),
       body: FutureBuilder(
-        future: Api.analizler(),
+        future: _liste,
         builder: (context, snap) {
           if (snap.hasError) {
-            return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(snap.error.toString())));
+            return HataDurumu(
+              mesaj: snap.error.toString(),
+              yenidenDene: () => setState(() => _liste = Api.analizler()),
+            );
           }
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+          if (!snap.hasData) return Iskelet.liste();
           final liste = snap.data!;
           return ListView.builder(
             itemCount: liste.length,
             itemBuilder: (_, i) {
               final a = liste[i];
               return ListTile(
-                leading: Icon(_ikon(a['ad'] as String)),
+                leading: Icon(AnalizListesi._ikon(a['ad'] as String)),
                 title: Text(a['baslik'] as String),
                 subtitle: Text(a['aciklama'] as String),
                 onTap: () => Navigator.push(
@@ -37,15 +59,6 @@ class AnalizListesi extends StatelessWidget {
       ),
     );
   }
-
-  static IconData _ikon(String ad) => switch (ad) {
-        'histogram' => Icons.bar_chart,
-        'kutu' => Icons.candlestick_chart,
-        'sacilim' => Icons.scatter_plot,
-        'korelasyon' || 'regresyon' => Icons.show_chart,
-        'tanimlayici' => Icons.table_chart,
-        _ => Icons.science,
-      };
 }
 
 /// Analizin parametrelerini, sunucudan gelen tanıma göre otomatik oluşturulan formla sorar.
@@ -92,6 +105,7 @@ class _AnalizFormuState extends State<AnalizFormu> {
         return;
       }
     }
+    HapticFeedback.lightImpact();
     setState(() => calisiyor = true);
     try {
       final sonuc = await Api.analiz(widget.tanim['ad'] as String, widget.veri, degerler);

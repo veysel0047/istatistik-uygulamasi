@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 /// GitHub'daki "Son sürüm" ile bu APK'nın sürümünü karşılaştırır.
 class Guncelleme {
-  /// APK derlenirken --dart-define=SURUM=<commit> ile verilir.
+  /// APK derlenirken `--dart-define=SURUM=<commit>` ile verilir.
   static const surum = String.fromEnvironment('SURUM');
   static const _api =
       'https://api.github.com/repos/veysel0047/istatistik-uygulamasi/releases/tags/son';

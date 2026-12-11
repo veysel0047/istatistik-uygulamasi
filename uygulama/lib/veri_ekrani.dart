@@ -1,9 +1,10 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'analiz_ekrani.dart';
 import 'api.dart';
-import 'main.dart';
+import 'cekirdek/bilesenler/durumlar.dart';
+import 'cekirdek/tasarim/tema.dart';
 import 'elle_giris_ekrani.dart';
 import 'guncelleme.dart';
 
@@ -118,19 +119,18 @@ class _VeriEkraniState extends State<VeriEkrani> {
         ),
         Expanded(
           child: veri.isEmpty
-              ? const Center(
-                  child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: Text('Henüz veri yok.\nElle bir sütun ekle ya da CSV/Excel dosyası yükle.',
-                      textAlign: TextAlign.center),
-                ))
+              ? const BosDurum(
+                  ikon: Icons.table_chart_outlined,
+                  baslik: 'Henüz veri yok',
+                  aciklama: 'Elle bir sütun ekle ya da CSV/Excel dosyası yükle.',
+                )
               : ListView.separated(
                   itemCount: sutunlar.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (_, i) {
                     final ad = sutunlar[i];
                     final d = veri[ad]!;
-                    final sayisal = d.where((e) => e is num).length;
+                    final sayisal = d.whereType<num>().length;
                     return ListTile(
                       title: Text(ad),
                       subtitle: Text(

@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
+import 'cekirdek/bilesenler/bolum_basligi.dart';
 
 /// "1,5; 2; 3" veya satır satır yazılan değerleri ayırır. Sayıya çevrilebilenleri sayı yapar.
 /// Ondalık için virgül veya nokta kullanılabilir; değerleri ayırmak için ; boşluk veya alt satır.
@@ -43,6 +45,7 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
   void _ekle() {
     final yeni = ayristir(_deger.text);
     if (yeni.isEmpty) return;
+    HapticFeedback.selectionClick();
     setState(() {
       if (_duzenlenen != null) {
         _liste[_duzenlenen!] = yeni.first;
@@ -98,7 +101,12 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: FilledButton.icon(onPressed: _kaydet, icon: const Icon(Icons.check, size: 18), label: const Text('Kaydet')),
+            child: FilledButton.icon(
+              onPressed: _kaydet,
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 40)), // üst çubukta 48 dp fazla iri
+              icon: const Icon(Icons.check, size: 18),
+              label: const Text('Kaydet'),
+            ),
           ),
         ],
       ),
@@ -265,22 +273,9 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
     );
   }
 
-  static InputDecoration _alan(ColorScheme cs, {required String ipucu, IconData? ikon, String? hata}) {
-    OutlineInputBorder kenar(Color c, [double w = 1]) =>
-        OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: c, width: w));
-    return InputDecoration(
-      hintText: ipucu,
-      errorText: hata,
-      prefixIcon: ikon == null ? null : Icon(ikon),
-      filled: true,
-      fillColor: cs.surfaceContainer,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      enabledBorder: kenar(Colors.transparent),
-      focusedBorder: kenar(cs.primary, 2),
-      errorBorder: kenar(cs.error),
-      focusedErrorBorder: kenar(cs.error, 2),
-    );
-  }
+  // Kenarlık ve dolgu temadan gelir (cekirdek/tasarim/tema.dart).
+  static InputDecoration _alan(ColorScheme cs, {required String ipucu, IconData? ikon, String? hata}) =>
+      InputDecoration(hintText: ipucu, errorText: hata, prefixIcon: ikon == null ? null : Icon(ikon));
 }
 
 class _Bolum extends StatelessWidget {
@@ -290,22 +285,8 @@ class _Bolum extends StatelessWidget {
   const _Bolum({required this.baslik, required this.child, this.sag});
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 8),
-        child: Row(children: [
-          Text(baslik,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: cs.primary, letterSpacing: 1.2, fontWeight: FontWeight.w700)),
-          const Spacer(),
-          ?sag,
-        ]),
-      ),
-      child,
-    ]);
-  }
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [BolumBasligi(baslik, sag: sag), child]);
 }
 
 /// Girilen değerlerin canlı özeti: adet, ortalama, min, maks ve veri türü.

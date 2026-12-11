@@ -1,0 +1,243 @@
+# İstatistik Uygulaması — Premium Modüler Dönüşüm Planı
+
+Durum: **Onay bekliyor.** Bu belge onaylanmadan hiçbir kod değişikliği yapılmayacak.
+Hazırlanma: 11.12.2026 · Flutter 3.50.1 / Dart 3.14 · Sunucu: FastAPI (Render)
+
+---
+
+## Aşama 1 — Mevcut proje analizi ve envanter (tamamlandı)
+
+### 1.1 Ekranlar
+
+| Ekran | Dosya | Ne yapıyor |
+|---|---|---|
+| Verilerim (ana ekran) | `uygulama/lib/veri_ekrani.dart` | Sütun listesi, "Elle gir", "CSV / Excel", tümünü sil, tema düğmesi, sunucu adresi ayarı, "Analiz yap" düğmesi |
+| Elle giriş | `uygulama/lib/elle_giris_ekrani.dart` | Tam ekran; sütun adı, tek tek / toplu giriş, düzenlenebilir değer çipleri, canlı özet (n, ortalama, min, maks), doğrulama mesajları |
+| Analiz seç | `uygulama/lib/analiz_ekrani.dart` → `AnalizListesi` | Sunucudaki analiz listesini çeker, ikonla gösterir |
+| Analiz formu | `uygulama/lib/analiz_ekrani.dart` → `AnalizFormu` | Sunucunun parametre tanımından (sutun, sutunlar, secim, sayi) formu kendiliğinden kurar |
+| Sonuç | `uygulama/lib/sonuc_ekrani.dart` | Yorum kartı, tek değerler, tablolar (tanımlayıcı, ANOVA ortalamaları, regresyon katsayıları, çapraz tablo), histogram, saçılım + regresyon doğrusu, kutu grafiği (CustomPainter) |
+| Sunucu adresi (iletişim kutusu) | `veri_ekrani.dart` → `_ayarlar` | Adresi kaydeder |
+| Güncelleme (iletişim kutusu) | `uygulama/lib/guncelleme.dart` | GitHub "son" sürümüyle karşılaştırır, APK indirme bağlantısını açar |
+
+Ortak: `main.dart` (tema: sistem/koyu/açık, `Tema` + `TemaDugmesi`), `api.dart` (HTTP istemcisi, 30 sn zaman aşımı, Türkçe hata mesajları).
+
+### 1.2 İstatistiksel yöntemler (sunucu, `sunucu/app/analizler.py`)
+
+| Grup | Yöntem | Kütüphane |
+|---|---|---|
+| Tanımlayıcı | n, ortalama, medyan, std. sapma, varyans, min, Q1, Q3, maks, çarpıklık, basıklık | numpy, scipy |
+| Hipotez testleri | Shapiro-Wilk normallik · Tek örneklem t · Bağımsız iki örneklem t (Welch) · Eşleştirilmiş t · Tek yönlü ANOVA · Ki-kare bağımsızlık | scipy |
+| İlişki | Pearson / Spearman korelasyon · Çoklu doğrusal regresyon (EKK) | scipy, statsmodels |
+| Grafik verisi | Histogram · Kutu grafiği (1.5×IQR aykırı) · Saçılım + doğru | numpy |
+| Veri | CSV (ayraç otomatik) ve Excel okuma, 10 MB sınırı | pandas, openpyxl |
+
+Yardımcılar: `_sayisal`, `_cerceve` (eşleştirme, eksik satır atma, anlaşılır hata), `_f` (10 anlamlı basamak), `_yorum` (p ve α metni). Analizler `@analiz(...)` kayıt deseniyle tanımlı; uygulamadaki liste ve form sunucudan otomatik gelir.
+
+### 1.3 Bağımlılıklar
+
+Uygulama: `material_ui 1.11.1`, `http 1.6.0`, `file_picker 13.4.1`, `fl_chart 1.3.1`, `shared_preferences 2.5.6`, `url_launcher 6.3.3`, `cupertino_icons`. Hepsinin küçük güncellemesi var (uyumlu sürüm aralığında).
+Sunucu: fastapi, uvicorn, pandas, numpy, scipy, statsmodels, openpyxl.
+
+### 1.4 Testler ve altyapı
+
+- Sunucu: `sunucu/tests/test_api.py` — 16 test (scipy ile karşılaştırma dahil).
+- Uygulama: `widget_test.dart`, `sonuc_test.dart` — 6 test.
+- GitHub Actions: `apk.yml` (APK derler, "son" sürümüne koyar), `testler.yml` (sunucu testleri).
+- `flutter analyze`: 10 bilgi notu, hata yok.
+
+### 1.5 İnceleme sırasında bulunan sorunlar
+
+1. **Veriler buluta gidiyor.** Her analizde tüm veri Render sunucusuna gönderiliyor. "Kullanıcı verilerini izinsiz harici servislere gönderme" kuralıyla çelişiyor → Karar K1.
+2. **Çevrimdışı çalışmıyor.** İnternet yoksa hiçbir analiz yapılamıyor; ücretsiz Render planı uyuyunca ilk istek ~1 dk sürüyor.
+3. **Veriler kalıcı değil.** Uygulama kapanınca girilen tüm sütunlar siliniyor.
+4. **α sabit 0.05.** Sunucu anlamlılık düzeyini parametre olarak almıyor; "varsayılan anlamlılık düzeyi" ayarı için gerekli.
+5. **`package:flutter/material.dart` kullanımdan kalkıyor.** Flutter 3.47'den beri `package:material_ui/material_ui.dart` öneriliyor; analizdeki 10 notun kaynağı bu.
+6. Regresyonun yorum metni yok; normallik yorumu α'yı göstermiyor.
+
+---
+
+## Onayını bekleyen kararlar
+
+Her birinde önerim ilk sırada. "Onaylıyorum" dersen önerilenlerle ilerlerim.
+
+**K1 — Hesaplamalar nerede yapılsın?**
+- **(Önerilen) Hibrit:** Temel yöntemler (tanımlayıcı, t-testleri, ANOVA, ki-kare, korelasyon, regresyon, dağılımlar, hesaplayıcılar, simülasyon) telefonda saf Dart ile, internetsiz ve verinin dışarı çıkmadan hesaplanır. Ağır işler (makine öğrenmesi, SPSS dosyası okuma) sunucuda kalır ve gönderimden önce kullanıcıya açıkça sorulur. Dart sonuçları, sunucudaki scipy sonuçlarıyla aynı test verisinde karşılaştırılarak doğrulanır.
+- Yalnız sunucu: daha az iş, ama çevrimdışı ve gizlilik kuralları karşılanmaz.
+
+**K2 — Akıllı İstatistik Asistanı**
+- **(Önerilen) Kurala dayalı yöntem seçici:** "Kaç grup var, veri türü ne, eşleştirilmiş mi, normal mi?" sorularıyla doğru testi önerir, uygulamanın içinde çalışır, dışarı veri göndermez.
+- Yapay zekâ (LLM) sohbeti: API anahtarı, maliyet ve veri gizliliği kararı gerektirir; sonraya bırakılabilir.
+
+**K3 — R ve Python Kod Laboratuvarı**
+- **(Önerilen) Kod üretici:** Seçilen analiz ve sütunlar için çalışır R/Python/SPSS sözdizimini üretir, kopyalanır. Telefonda kod çalıştırılmaz.
+- Sunucuda kod çalıştırma: herkese açık bir sunucuda rastgele kod çalıştırmak ciddi güvenlik riski; önermiyorum.
+
+**K4 — Eğitim içeriği (Akademi, Kütüphane, yöntem sekmeleri)**
+- **(Önerilen)** İçeriği ben JSON/Markdown dosyaları olarak yazarım; yöntem başına bir dosya. Formüller LaTeX. **Akademik kaynaklar senin tarafından doğrulanmalı** (kitap/makale künyeleri uydurma riskine karşı yalnız iyi bilinen ders kitaplarını yazarım ve her birini "doğrulanacak" diye işaretlerim).
+
+**K5 — Dil:** **(Önerilen)** Önce yalnız Türkçe; yerelleştirme altyapısı (ARB dosyaları) kurulur, İngilizce sonra eklenir.
+
+**K6 — Hazır olmayan modüller:** **(Önerilen)** Ana ekranda gösterilmez. Sahte veya "yakında" düğmesi olmaz. Her modül, çalışır hâle geldiği aşamada görünür olur.
+
+---
+
+## Hedef mimari (feature-first)
+
+Mevcut yapı korunur, dosyalar yeni klasörlere taşınır. Durum yönetimi için yeni paket eklenmez: Flutter'ın kendi `ChangeNotifier` / `ValueNotifier` / `ListenableBuilder` yapıları kullanılır (mevcut `Tema` sınıfı zaten bu yöntemle çalışıyor).
+
+```
+uygulama/lib/
+  main.dart                      uygulama girişi
+  uygulama.dart                  MaterialApp, temalar, yönlendirme
+  cekirdek/
+    tasarim/                     tokenlar, renkler, tipografi, boşluk, hareket, tema
+    bilesenler/                  ortak bileşenler (kart, bento ızgara, boş/hata durumu, iskelet, bölüm başlığı…)
+    ayarlar/                     kalıcı kullanıcı tercihleri (AyarDeposu)
+    depolama/                    veri setleri, geçmiş, yedek (JSON dosyaları)
+    hesap/                       saf Dart istatistik motoru — arayüz kodu içermez
+      dagilimlar.dart  tanimlayici.dart  testler.dart  iliski.dart  grafik_verisi.dart
+    ag/api.dart                  sunucu istemcisi (mevcut api.dart)
+  moduller/
+    modul_kaydi.dart             12 modülün kimliği: ad, ikon, renk, ekran, hazır mı
+    ana_sayfa/                   kontrol merkezi, arama, favoriler, son kullanılanlar
+    analiz_merkezi/              mevcut analiz listesi + form + sonuç
+    veri_merkezi/                mevcut veri ekranı + elle giriş + tablo düzenleyici
+    grafik_studyosu/
+    hesaplayicilar/
+    dagilimlar/
+    simulasyon/
+    akademi/  kutuphane/  rapor/  asistan/  kod_lab/  makine_ogrenmesi/
+    yontem_detay/                yöntem detay ekranı (sekmeli)
+    ayarlar/                     kişiselleştirme merkezi
+uygulama/assets/
+  fontlar/                       paketle gelen yazı tipleri (çevrimdışı)
+  icerik/yontemler/*.json        yöntem içerikleri
+```
+
+Büyük veri işlemleri `compute()` / `Isolate.run()` ile ayrı iş parçacığında yapılır; arayüz donmaz.
+
+---
+
+## Tasarım sistemi
+
+**Renkler** (istediğin palet):
+Primary `#5148CC` · Accent `#0D9488` · Koyu arka plan `#0C1220` · Açık arka plan `#F5F7FC` · Surface `#FFFFFF`. AMOLED temada arka plan `#000000`.
+
+**Modül vurgu renkleri ve ikonları** (her renk, açık ve koyu temada 4.5:1 kontrast için Aşama 2'de ölçülüp gerekirse koyulaştırılacak):
+
+| # | Modül | Renk | İkon (Material Symbols) | Durum |
+|---|---|---|---|---|
+| 1 | Analiz Merkezi | `#5148CC` | `analytics` | Var (yeniden tasarım) |
+| 2 | İstatistik Akademisi | `#D97706` | `school` | Yeni |
+| 3 | Veri Yönetim Merkezi | `#0D9488` | `table_view` | Kısmen var |
+| 4 | Grafik Stüdyosu | `#C026D3` | `insert_chart` | Kısmen var (3 grafik) |
+| 5 | İstatistiksel Hesaplayıcılar | `#2563EB` | `calculate` | Yeni |
+| 6 | Makine Öğrenmesi | `#7C3AED` | `hub` | Yeni |
+| 7 | Simülasyon Laboratuvarı | `#EA580C` | `casino` | Yeni |
+| 8 | Olasılık Dağılımları | `#0891B2` | `area_chart` | Yeni |
+| 9 | Akademik Rapor Merkezi | `#475569` | `description` | Yeni |
+| 10 | Akıllı İstatistik Asistanı | `#16A34A` | `assistant` | Yeni |
+| 11 | R ve Python Kod Laboratuvarı | `#E11D48` | `code` | Yeni |
+| 12 | İstatistik Kütüphanesi | `#854D0E` | `local_library` | Yeni |
+
+**Tokenlar** (`cekirdek/tasarim/`):
+- Boşluk: 4'ün katları (4, 8, 12, 16, 24, 32, 48).
+- Köşe yarıçapı: 8 / 12 / 20 / 28; bento kartlar 24.
+- Tipografi: Material 3 ölçeği. Yazı tipi uygulamayla birlikte paketlenir (internetten indirilmez): arayüz için **Inter**, kod ve sayı tabloları için **JetBrains Mono** (ikisi de açık lisanslı). Sayılarda eşit genişlikli rakamlar kullanılır.
+- Hareket: 150 / 250 / 400 ms; Material 3 "emphasized" eğrileri; ayarlardan kapatılabilir ve sistemdeki "animasyonları azalt" seçeneğine uyar.
+- Yükseklik yerine ton farkı (Material 3 yüzey renkleri).
+
+**Ortak bileşenler:** `ModulKarti`, `BentoIzgara`, `BolumBasligi`, `IstatistikDegeri` (etiket + büyük sayı), `SonucKarti`, `BosDurum`, `HataDurumu` (yeniden dene düğmesiyle), `Iskelet` (yükleniyor), `AramaCubugu`, `FavoriDugmesi`, `FormulGorunumu`, `KodBlogu`. Dokunsal geri bildirim Flutter'ın kendi `HapticFeedback` sınıfıyla verilir (yeni paket gerekmez).
+
+---
+
+## Ekran tasarımları
+
+**Ana ekran (kontrol merkezi):** Üstte logo + başlık + evrensel arama (modüller, yöntemler, veri setleri). Altında bento ızgara: sabitlenen modüller (büyük kart), hızlı erişim (Veri ekle / Analiz yap / Son veri seti), favori araçlar, son kullanılan analizler. Uzun basınca kart sabitlenir/gizlenir; "Düzenle" modunda sürükleyerek sıralanır. Gereksiz bilgi yok; ayrıntı modülün içinde.
+
+**Navigasyon:** Alt çubukta 5 sekme: Ana sayfa · Veri · Analiz · Öğren · Ayarlar. 600 dp'den geniş ekranlarda (tablet, yatay) alt çubuk yerine `NavigationRail`. Sayfa geçişleri Material 3 paylaşılan eksen / solma geçişleri.
+
+**Her modülün ana ekranı:** Başlık bandı (modül rengi ve ikonu), arama, kategori çipleri (filtre), alt kategori listesi, favoriler.
+
+**Yöntem detay ekranı** (her yöntem için, uygun sekmelerle): Genel bakış · Tanım ve amaç · Neden kullanılır · Varsayımlar · Formüller (LaTeX) · Hipotezler · Adım adım örnek · İnteraktif hesaplama · Örnek veri seti · Grafik · Yorumlama · APA 7 raporu · R kodu · Python kodu · SPSS adımları · Alıştırmalar · Kaynaklar. Kullanıcı modu (başlangıç / orta / ileri / akademik) hangi ayrıntıların gösterileceğini belirler.
+
+---
+
+## Aşamalar
+
+Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcıda/emülatörde ekran görüntüsüyle kontrol, ardından senin onayın ve commit.
+
+### Aşama 2 — Tasarım sistemi ve ortak bileşenler ✅ (11.12.2026)
+- **Yapılan:** `cekirdek/tasarim/tokenlar.dart` (renk, boşluk, yarıçap, süre), `cekirdek/tasarim/tema.dart` (açık / koyu / AMOLED / sistem, bileşen temaları, Inter), `cekirdek/bilesenler/durumlar.dart` (BosDurum, HataDurumu, Iskelet), `cekirdek/bilesenler/bolum_basligi.dart`; tüm dosyalar `material_ui`'ye geçti; paketler küçük sürümlerle güncellendi; `test/tasarim_test.dart` (kontrast ve kalıcılık dahil 8 test). `ModulKarti` ve `BentoIzgara` ilk kullanıldıkları Aşama 3'e kaldı.
+- **Fark edilen:** "Tümünü sil" onay sormadan tüm veriyi siliyor → Aşama 4c'de geri alma eklenecek.
+- **Dosyalar:** yeni `cekirdek/tasarim/*`, `cekirdek/bilesenler/*`, `assets/fontlar/*`; `pubspec.yaml` (fontlar); tüm `lib` ve `test` dosyalarında `material.dart` → `material_ui` geçişi; `main.dart` (yeni temalar: açık, koyu, AMOLED, sistem).
+- **İşlemler:** tokenları ve temaları kur, bileşenleri yaz, mevcut ekranları yeni temaya bağla (görünüm değişir, işlev değişmez).
+- **Riskler:** `material_ui` geçişinde API farkları; Material 3 Expressive bileşenlerinin bu sürümde hangilerinin hazır olduğu (yoksa kendi bileşenlerimizle karşılanır).
+- **Test:** bileşen widget testleri (açık/koyu tema), kontrast ölçümü, mevcut 6 testin geçmesi.
+
+### Aşama 3 — Ana ekran ve navigasyon
+- **Dosyalar:** `uygulama.dart`, `moduller/modul_kaydi.dart`, `moduller/ana_sayfa/*`, `cekirdek/ayarlar/ayar_deposu.dart`.
+- **İşlemler:** kontrol merkezi, alt çubuk / NavigationRail, modül sabitleme-gizleme-sıralama (kalıcı), evrensel arama, son kullanılanlar.
+- **Riskler:** mevcut "Verilerim" akışının bozulması → Veri sekmesi olarak aynen taşınır.
+- **Test:** telefon (390×844) ve tablet (1024×768) boyutlarında widget testleri; sıralama ve sabitlemenin uygulama yeniden açılınca korunması.
+
+### Aşama 4 — Mevcut modüllerin yeniden tasarımı + hesaplama katmanı
+- **4a Hesaplama motoru (K1 onaylanırsa):** `cekirdek/hesap/*` — mevcut 12 analizin saf Dart karşılığı (t, F, χ² dağılımları dahil). Analiz Merkezi önce telefonda hesaplar; sunucu yedek ve ağır işler için kalır.
+- **4b Analiz Merkezi:** kategorili liste, arama, favoriler; form ve sonuç ekranı yeni bileşenlerle; α parametresi.
+- **4c Veri Yönetim Merkezi:** mevcut veri ekranı + elle giriş yeni tasarımla; **veriler kalıcı olur** (veri setleri cihazda saklanır).
+- **4d Grafik Stüdyosu (ilk hâli):** mevcut üç grafik ayrı ekranlarda.
+- **Riskler:** Dart hesapları ile scipy arasında sayısal fark (özellikle küçük p değerlerinde dağılım fonksiyonlarının doğruluğu).
+- **Test:** her yöntem için scipy'nin ürettiği referans değerlerle karşılaştırma testi (göreli hata < 1e-8); sunucu testleri değişmeden geçmeli.
+
+### Aşama 5 — Detay ekranları ve kişiselleştirme
+- **Dosyalar:** `moduller/yontem_detay/*`, `assets/icerik/yontemler/*.json`, `moduller/ayarlar/*`.
+- **İşlemler:** mevcut 12 yöntem için detay ekranları ve içerikleri; LaTeX formül gösterimi; kişiselleştirme merkezi (tema, vurgu rengi, kart/liste görünümü, yazı boyutu, animasyonlar, kullanıcı modu, güven ve anlamlılık düzeyi, ondalık basamak, grafik ve rapor tercihleri, yedekle/geri yükle).
+- **Yeni paket:** LaTeX için `flutter_math_fork` (önce Flutter 3.50 ile uyumu küçük bir denemeyle doğrulanır; uyumsuzsa formüller önceden SVG'ye çevrilip gösterilir).
+- **Riskler:** içerik hacmi büyük; akademik kaynakların doğrulanması gerekir (K4).
+- **Test:** içerik JSON şema testi (her yöntemde zorunlu sekmeler dolu mu), ayarların kalıcılık testi, yedek → geri yükle gidiş-dönüş testi.
+
+### Aşama 6 — Yeni modüller (her biri ayrı onayla, ayrı alt aşama)
+Önerilen sıra (bağımlılık ve fayda sırasına göre):
+1. **Olasılık Dağılımları** — normal, t, χ², F, binom, Poisson, üstel, düzgün: yoğunluk grafiği, olasılık ve kritik değer hesabı. (4a'daki motoru kullanır.)
+2. **İstatistiksel Hesaplayıcılar** — örneklem büyüklüğü, güç analizi, güven aralığı, z/t/χ²/F tabloları, etki büyüklüğü (Cohen d, η², Cramér V).
+3. **Veri Yönetimi (tamamı)** — tablo düzenleme, değişken türü, eksik veri, aykırı değer, filtre, sıralama, dönüştürme, analiz geçmişi, SPSS `.sav` aktarımı (sunucuda `pyreadstat`, kullanıcı onayıyla).
+4. **Grafik Stüdyosu (tamamı)** — başlık, renk, eksen, etiket, çizgi kalınlığı, gösterge, çıktı boyutu; yakınlaştırma/kaydırma/nokta inceleme; PNG dışa aktarma.
+5. **Simülasyon Laboratuvarı** — merkezî limit teoremi, örnekleme dağılımı, büyük sayılar yasası, güven aralığı kapsamı.
+6. **İstatistik Akademisi + Kütüphane** — dersler, terimler sözlüğü, yöntem kartları.
+7. **Akademik Rapor Merkezi** — analiz sonuçlarından APA 7 metin ve tablo; PDF dışa aktarma (yeni paket: `pdf`).
+8. **Akıllı Asistan** (K2'ye göre) ve **Kod Laboratuvarı** (K3'e göre).
+9. **Makine Öğrenmesi** — lojistik regresyon, k-ortalamalar, karar ağacı, PCA (sunucuda scikit-learn; kullanıcı onayıyla).
+- **Test:** her modül için hesaplama testleri + widget testleri.
+
+### Aşama 7 — Performans, erişilebilirlik, responsive
+- 100 000 satırlık veride kaydırma ve hesaplama süresi; isolate kullanımı.
+- Ekran okuyucu etiketleri (Semantics), 48 dp dokunma alanı, yazı boyutu %200'de taşma kontrolü, kontrast.
+- Telefon, katlanabilir ve tablet boyutlarında ekran görüntüsü testleri.
+
+### Aşama 8 — İstatistiksel doğruluk kontrolü
+- Tüm yöntemler için scipy/statsmodels referans değerleri üretilir, Dart sonuçları karşılaştırılır.
+- Bilinen ders kitabı örnekleriyle elle doğrulama; sınır durumları (n=2, sabit sütun, eksik değer, çok küçük p).
+
+### Aşama 9 — Son kontrol ve APK
+- `flutter analyze` (sıfır uyarı), tüm testler, sunucu testleri, `flutter build apk --release`, GitHub Actions ile "son" sürümünün güncellenmesi.
+
+---
+
+## Eklenmesi düşünülen paketler
+
+Her biri ilgili aşamada, Flutter 3.50.1 ile uyumu denenerek eklenir.
+
+| Paket | Neden | Aşama |
+|---|---|---|
+| `path_provider` | veri setleri, geçmiş ve yedekleri cihazda saklamak | 4 |
+| `flutter_math_fork` | LaTeX formül gösterimi | 5 |
+| `flutter_localizations` + `intl` (Flutter SDK ile gelir) | Türkçe tarih/sayı biçimleri, dil altyapısı | 5 |
+| `pdf` | rapor dışa aktarma | 6 |
+
+Bilinçli olarak eklenmeyenler: durum yönetimi paketi, yönlendirme paketi, `google_fonts` (çevrimdışı çalışmaz), animasyon paketleri (Flutter'ın kendi araçları yeterli).
+
+---
+
+## Kapsam uyarısı
+
+Bu dönüşüm büyük bir iş: 12 modül ve her yöntem için 17 sekmelik içerik. Aşama 2–5 mevcut uygulamayı premium hâle getirir. Aşama 6'daki her modül kendi başına ayrı bir iş paketidir. Her aşamanın sonunda çalışan, test edilmiş ve telefona kurulabilen bir sürüm olur; yarım kalmış özellik ana ekranda görünmez.
