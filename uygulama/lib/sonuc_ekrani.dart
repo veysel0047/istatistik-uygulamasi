@@ -176,9 +176,31 @@ class _Histogram extends StatelessWidget {
             ],
             gridData: const FlGridData(drawVerticalLine: false),
             borderData: FlBorderData(show: false),
+            // Dokunulan çubuğun aralığı ve sayısı
+            barTouchData: BarTouchData(
+              touchTooltipData: BarTouchTooltipData(
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
+                getTooltipColor: (_) => Theme.of(context).colorScheme.inverseSurface,
+                getTooltipItem: (grup, _, cubuk, _) => BarTooltipItem(
+                  '${SonucEkrani.bicim(sinir[grup.x])} – ${SonucEkrani.bicim(sinir[grup.x + 1])}\n${cubuk.toY.toInt()} değer',
+                  TextStyle(color: Theme.of(context).colorScheme.onInverseSurface),
+                ),
+              ),
+            ),
             titlesData: FlTitlesData(
               topTitles: const AxisTitles(),
               rightTitles: const AxisTitles(),
+              // Sayımlar tam sayıdır; "1.5" gibi ara etiketler gösterilmez.
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 32,
+                  getTitlesWidget: (v, m) => v == v.roundToDouble()
+                      ? SideTitleWidget(meta: m, child: Text(v.toInt().toString(), style: const TextStyle(fontSize: 12)))
+                      : const SizedBox(),
+                ),
+              ),
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
@@ -209,6 +231,10 @@ class _Sacilim extends StatelessWidget {
         .toList();
     final xs = noktalar.map((p) => p.x);
     final minX = xs.reduce(math.min), maxX = xs.reduce(math.max);
+    final ys = noktalar.map((p) => p.y);
+    final minY = ys.reduce(math.min), maxY = ys.reduce(math.max);
+    // Uçtaki noktalar kenarda yarım kırpılmasın diye %5 pay.
+    double pay(double lo, double hi) => hi > lo ? (hi - lo) * .05 : 1;
     final egim = (s['egim'] as num).toDouble(), kes = (s['kesisim'] as num).toDouble();
     final cs = Theme.of(context).colorScheme;
     return Card(
@@ -233,8 +259,36 @@ class _Sacilim extends StatelessWidget {
                 ),
               ),
             ],
+            minX: minX - pay(minX, maxX),
+            maxX: maxX + pay(minX, maxX),
+            minY: minY - pay(minY, maxY),
+            maxY: maxY + pay(minY, maxY),
+            clipData: const FlClipData.all(),
             borderData: FlBorderData(show: false),
-            titlesData: const FlTitlesData(topTitles: AxisTitles(), rightTitles: AxisTitles()),
+            // Uçtaki ara değer etiketleri ("53.2") yuvarlak etiketlerin üstüne biniyordu.
+            titlesData: const FlTitlesData(
+              topTitles: AxisTitles(),
+              rightTitles: AxisTitles(),
+              leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, minIncluded: false, maxIncluded: false)),
+              bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 28, minIncluded: false, maxIncluded: false)),
+            ),
+            // Dokununca yalnız noktanın (x, y) değeri gösterilir; regresyon doğrusu için ipucu yok.
+            lineTouchData: LineTouchData(
+              getTouchedSpotIndicator: (cizgi, siralar) =>
+                  cizgi.barWidth == 0 ? defaultTouchedIndicators(cizgi, siralar) : [for (final _ in siralar) null],
+              touchTooltipData: LineTouchTooltipData(
+                fitInsideHorizontally: true,
+                fitInsideVertically: true,
+                getTooltipColor: (_) => cs.inverseSurface,
+                getTooltipItems: (dokunulan) => [
+                  for (final n in dokunulan)
+                    n.barIndex == 1
+                        ? LineTooltipItem('(${SonucEkrani.bicim(n.x)}, ${SonucEkrani.bicim(n.y)})',
+                            TextStyle(color: cs.onInverseSurface))
+                        : null,
+                ],
+              ),
+            ),
           )),
         ),
       ),

@@ -52,6 +52,34 @@ void main() {
     expect(Kabuk.sekme.value, Sekme.anaSayfa.index);
   });
 
+  testWidgets('Grafik Stüdyosu: üç grafik kartı, her biri kendi formunu açar', (t) async {
+    VeriDeposu.ornek.ekle({'x': [1, 2, 2, 3, 9]});
+    await ac(t);
+    await t.tap(find.text('Grafik Stüdyosu'));
+    await t.pumpAndSettle();
+    expect(find.text('Grafik çizmek için önce veri ekle'), findsNothing);
+    for (final g in ['Histogram', 'Kutu grafiği', 'Saçılım grafiği']) {
+      expect(find.widgetWithText(ModulKarti, g), findsOneWidget);
+    }
+    await t.tap(find.text('Kutu grafiği'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilterChip, 'x'));
+    await t.tap(find.text('Hesapla'));
+    await t.pumpAndSettle();
+    expect(find.byType(CustomPaint), findsWidgets);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Grafik Stüdyosu veri yokken Veri sekmesine yönlendirir', (t) async {
+    await ac(t);
+    await t.tap(find.text('Grafik Stüdyosu'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Veri ekle'));
+    await t.pumpAndSettle();
+    expect(Kabuk.sekme.value, Sekme.veri.index);
+    expect(find.text('Verilerim'), findsOneWidget);
+  });
+
   testWidgets('düzenle: gizle ve sabitle, kaydedince kalıcı olur', (t) async {
     await ac(t);
     await t.tap(find.text('Düzenle'));

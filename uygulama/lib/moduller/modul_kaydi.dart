@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../analiz_ekrani.dart';
 import '../kabuk.dart';
+import 'grafik_studyosu/grafik_studyosu.dart';
 
 /// Ana sayfadaki bir çalışma alanı. Yalnız çalışan modüller kayıtlıdır (plan K6): sahte kart yok.
 class Modul {
@@ -23,9 +23,6 @@ class Modul {
     required this.ac,
   });
 }
-
-// shortcut: sunucu grafik analizlerini ayrıca işaretlemiyor; yeni grafik eklenince buraya da yaz.
-const grafikAnalizleri = {'histogram', 'kutu', 'sacilim'};
 
 final List<Modul> moduller = [
   Modul(
@@ -49,11 +46,8 @@ final List<Modul> moduller = [
     ad: 'Grafik Stüdyosu',
     aciklama: 'Histogram, kutu ve saçılım grafikleri',
     ikon: Icons.scatter_plot_outlined,
-    renk: const Color(0xFFC026D3),
-    ac: (c) => Navigator.push(
-      c,
-      MaterialPageRoute(builder: (_) => const AnalizListesi(baslik: 'Grafik Stüdyosu', yalniz: grafikAnalizleri)),
-    ),
+    renk: grafikRengi,
+    ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const GrafikStudyosu())),
   ),
 ];
 

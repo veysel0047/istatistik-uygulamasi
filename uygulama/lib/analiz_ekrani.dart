@@ -57,11 +57,8 @@ void analizAcAdla(BuildContext context, String ad) {
 }
 
 /// Analizleri kategorilere ayrılmış, aranabilir liste olarak gösterir. Hesaplar telefonda yapılır.
-/// [yalniz] verilirse yalnız o analizler listelenir (ör. Grafik Stüdyosu).
 class AnalizListesi extends StatefulWidget {
-  final String baslik;
-  final Set<String>? yalniz;
-  const AnalizListesi({super.key, this.baslik = 'Analiz Merkezi', this.yalniz});
+  const AnalizListesi({super.key});
 
   @override
   State<AnalizListesi> createState() => _AnalizListesiState();
@@ -75,13 +72,12 @@ class _AnalizListesiState extends State<AnalizListesi> {
     final q = sadelestir(_arama.trim());
     final liste = [
       for (final a in yerelKatalog)
-        if ((widget.yalniz?.contains(a['ad']) ?? true) &&
-            (q.isEmpty || sadelestir('${a['baslik']} ${a['aciklama']} ${a['kategori']}').contains(q)))
+        if (q.isEmpty || sadelestir('${a['baslik']} ${a['aciklama']} ${a['kategori']}').contains(q))
           a,
     ];
     final kategoriler = {for (final a in liste) a['kategori'] as String};
     return Scaffold(
-      appBar: AppBar(title: Text(widget.baslik)),
+      appBar: AppBar(title: const Text('Analiz Merkezi')),
       body: ListenableBuilder(
         listenable: Tercihler.ornek,
         builder: (context, _) => ListView(padding: const EdgeInsets.only(bottom: 88), children: [
