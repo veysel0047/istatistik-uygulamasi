@@ -6,16 +6,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Son çalıştırılan bir analiz. Başlık da saklanır: ana sayfa sunucuya sormadan gösterebilsin.
 typedef SonKullanim = ({String ad, String baslik, DateTime zaman});
 
+/// Çalıştırılmış bir analizin sonucu; veri sonradan değişse de sonuç olduğu gibi yeniden açılır.
+typedef GecmisKaydi = ({String ad, String baslik, DateTime zaman, Map<String, dynamic> sonuc});
+
 /// Kullanıcının kalıcı tercihleri: favoriler, son kullanılanlar, ana sayfa modül düzeni.
 class Tercihler extends ChangeNotifier {
   Tercihler._();
   static final ornek = Tercihler._();
 
   static const _azamiSon = 8;
+  static const azamiGecmis = 30;
 
   /// Favori analizlerin adı → başlığı.
   final Map<String, String> favoriler = {};
   final List<SonKullanim> sonKullanilanlar = [];
+  final List<GecmisKaydi> gecmis = [];
 
   /// Kullanıcının sıraladığı modül kimlikleri; boşsa kayıt sırası geçerli.
   final List<String> modulSirasi = [];
@@ -33,6 +38,20 @@ class Tercihler extends ChangeNotifier {
         for (final e in jsonDecode(p.getString('son_kullanilanlar') ?? '[]') as List)
           (ad: e['ad'] as String, baslik: e['baslik'] as String, zaman: DateTime.parse(e['zaman'] as String)),
       ]);
+    gecmis.clear();
+    try {
+      gecmis.addAll([
+        for (final e in jsonDecode(p.getString('analiz_gecmisi') ?? '[]') as List)
+          (
+            ad: e['ad'] as String,
+            baslik: e['baslik'] as String,
+            zaman: DateTime.parse(e['zaman'] as String),
+            sonuc: e['sonuc'] as Map<String, dynamic>,
+          ),
+      ]);
+    } catch (_) {
+      // Bozuk geçmiş kaydı uygulamayı açılmaz hâle getirmesin.
+    }
     modulSirasi
       ..clear()
       ..addAll(p.getStringList('modul_sirasi') ?? []);
@@ -52,6 +71,9 @@ class Tercihler extends ChangeNotifier {
     await p.setString('son_kullanilanlar', jsonEncode([
       for (final s in sonKullanilanlar) {'ad': s.ad, 'baslik': s.baslik, 'zaman': s.zaman.toIso8601String()},
     ]));
+    await p.setString('analiz_gecmisi', jsonEncode([
+      for (final g in gecmis) {'ad': g.ad, 'baslik': g.baslik, 'zaman': g.zaman.toIso8601String(), 'sonuc': g.sonuc},
+    ]));
     await p.setStringList('modul_sirasi', modulSirasi);
     await p.setStringList('modul_gizli', gizliModuller.toList());
     await p.setStringList('modul_sabit', sabitModuller.toList());
@@ -64,11 +86,27 @@ class Tercihler extends ChangeNotifier {
     return _kaydet();
   }
 
-  Future<void> kullanildi(String ad, String baslik, [DateTime? zaman]) {
+  /// [sonuc] verilirse analiz geçmişine de eklenir (en yeni başta, en çok [azamiGecmis] kayıt).
+  Future<void> kullanildi(String ad, String baslik, {DateTime? zaman, Map<String, dynamic>? sonuc}) {
+    zaman ??= DateTime.now();
     sonKullanilanlar
       ..removeWhere((s) => s.ad == ad)
-      ..insert(0, (ad: ad, baslik: baslik, zaman: zaman ?? DateTime.now()));
+      ..insert(0, (ad: ad, baslik: baslik, zaman: zaman));
     if (sonKullanilanlar.length > _azamiSon) sonKullanilanlar.removeRange(_azamiSon, sonKullanilanlar.length);
+    if (sonuc != null) {
+      // JSON'a yazılamayan (NaN gibi) bir sonuç tüm geçmişin kaydını bozmasın; o kayıt atlanır.
+      try {
+        gecmis.insert(0, (ad: ad, baslik: baslik, zaman: zaman, sonuc: jsonDecode(jsonEncode(sonuc)) as Map<String, dynamic>));
+        if (gecmis.length > azamiGecmis) gecmis.removeRange(azamiGecmis, gecmis.length);
+      } on JsonUnsupportedObjectError {
+        // atla
+      }
+    }
+    return _kaydet();
+  }
+
+  Future<void> gecmisiSil([GecmisKaydi? kayit]) {
+    kayit == null ? gecmis.clear() : gecmis.remove(kayit);
     return _kaydet();
   }
 

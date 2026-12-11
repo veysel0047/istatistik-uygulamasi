@@ -104,3 +104,19 @@ def test_excel(tmp_path):
     pd.DataFrame({"x": [1, None, 3], "y": ["a", "b", "c"]}).to_excel(yol, index=False)
     r = c.post("/dosya", files={"dosya": ("v.xlsx", yol.read_bytes())})
     assert r.status_code == 200 and r.json()["veri"]["x"] == [1.0, None, 3.0]
+
+
+def test_spss_deger_etiketleriyle(tmp_path):
+    import pandas as pd
+    import pyreadstat
+    yol = tmp_path / "v.sav"
+    df = pd.DataFrame({"puan": [12.5, None, 9.0], "cinsiyet": [1.0, 2.0, 1.0]})
+    pyreadstat.write_sav(df, str(yol), variable_value_labels={"cinsiyet": {1.0: "Kadın", 2.0: "Erkek"}})
+    r = c.post("/dosya", files={"dosya": ("anket.SAV", yol.read_bytes())})
+    assert r.status_code == 200
+    assert r.json()["veri"] == {"puan": [12.5, None, 9.0], "cinsiyet": ["Kadın", "Erkek", "Kadın"]}
+
+
+def test_bozuk_spss_anlasilir_hata():
+    r = c.post("/dosya", files={"dosya": ("v.sav", b"bu bir sav degil")})
+    assert r.status_code == 400 and "okunamadı" in r.json()["detail"]

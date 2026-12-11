@@ -9,6 +9,9 @@ import 'cekirdek/depolama/csv_okuyucu.dart';
 import 'cekirdek/depolama/veri_deposu.dart';
 import 'elle_giris_ekrani.dart';
 import 'kabuk.dart';
+import 'moduller/veri/analiz_gecmisi.dart';
+import 'moduller/veri/tablo_gorunumu.dart';
+import 'moduller/veri/veri_araclari.dart';
 
 VeriDeposu get _depo => VeriDeposu.ornek;
 
@@ -30,27 +33,28 @@ Future<void> elleGir(BuildContext context, [String? mevcutAd]) async {
   _depo.sutunYaz(ad, degerler, eskiAd: mevcutAd);
 }
 
-/// CSV/Excel seçtirir ve sütunları veri setine ekler. CSV telefonda okunur; Excel'i okumak için
-/// dosya, kullanıcı onay verirse sunucuya gönderilir. [yukleniyor] düğmelerin bekleme durumu içindir.
+/// CSV/Excel/SPSS seçtirir ve sütunları veri setine ekler. CSV telefonda okunur; Excel ve SPSS (.sav)
+/// okumak için dosya, kullanıcı onay verirse sunucuya gönderilir. [yukleniyor] düğmelerin bekleme durumu içindir.
 Future<void> dosyadanYukle(BuildContext context, {ValueNotifier<bool>? yukleniyor}) async {
   final mesajci = ScaffoldMessenger.of(context);
   final dosya = await FilePicker.pickFile(
     type: FileType.custom,
-    allowedExtensions: ['csv', 'txt', 'xlsx', 'xls'],
+    allowedExtensions: ['csv', 'txt', 'xlsx', 'xls', 'sav'],
   );
   if (dosya == null) return;
-  final excel = RegExp(r'\.xlsx?$', caseSensitive: false).hasMatch(dosya.name);
-  if (excel) {
+  final spss = RegExp(r'\.sav$', caseSensitive: false).hasMatch(dosya.name);
+  final sunucuda = spss || RegExp(r'\.xlsx?$', caseSensitive: false).hasMatch(dosya.name);
+  if (sunucuda) {
     if (!context.mounted) return;
     final izin = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         icon: const Icon(Icons.cloud_upload_outlined),
-        title: const Text('Excel dosyası sunucuya gönderilsin mi?'),
-        content: Text('Excel dosyaları telefonda okunamıyor. "${dosya.name}" okunmak için '
+        title: Text('${spss ? 'SPSS' : 'Excel'} dosyası sunucuya gönderilsin mi?'),
+        content: Text('${spss ? 'SPSS' : 'Excel'} dosyaları telefonda okunamıyor. "${dosya.name}" okunmak için '
             '${Api.adres} adresine gönderilecek; sunucu dosyayı saklamaz.\n\n'
-            'Göndermek istemezsen dosyayı Excel\'de "CSV olarak kaydet" ile kaydedip yükleyebilirsin; '
-            'CSV telefonda okunur.'),
+            'Göndermek istemezsen dosyayı ${spss ? 'SPSS\'te "Farklı kaydet → CSV"' : 'Excel\'de "CSV olarak kaydet"'} ile '
+            'kaydedip yükleyebilirsin; CSV telefonda okunur.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Vazgeç')),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Gönder')),
@@ -62,7 +66,7 @@ Future<void> dosyadanYukle(BuildContext context, {ValueNotifier<bool>? yukleniyo
   yukleniyor?.value = true;
   try {
     final baytlar = await dosya.readAsBytes();
-    final yeni = excel
+    final yeni = sunucuda
         ? await Api.dosyaYukle(dosya.name, baytlar)
         : csvOku(utf8.decode(baytlar, allowMalformed: true));
     _depo.ekle(yeni);
@@ -74,8 +78,8 @@ Future<void> dosyadanYukle(BuildContext context, {ValueNotifier<bool>? yukleniyo
   }
 }
 
-/// Silme sonrası "Geri al" seçeneği sunar.
-void _geriAlinabilir(BuildContext context, String mesaj, Map<String, List<dynamic>> once) {
+/// Silme ya da veri aracı sonrası "Geri al" seçeneği sunar.
+void geriAlinabilir(BuildContext context, String mesaj, Map<String, List<dynamic>> once) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
@@ -93,6 +97,25 @@ class VeriEkrani extends StatefulWidget {
 
 class _VeriEkraniState extends State<VeriEkrani> {
   final _yukleniyor = ValueNotifier(false);
+  var _tablo = false;
+
+  void _araclar() => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true, // 6 araç varsayılan 9/16 yüksekliğe sığmıyor
+        builder: (c) => ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 16), children: [
+          for (final a in veriAraclari)
+            ListTile(
+              leading: Icon(a.ikon),
+              title: Text(a.baslik),
+              subtitle: Text(a.aciklama),
+              onTap: () {
+                Navigator.pop(c);
+                Navigator.push(context, MaterialPageRoute(builder: (_) => a.ekran()));
+              },
+            ),
+        ]),
+      );
 
   @override
   void dispose() {
@@ -111,8 +134,14 @@ class _VeriEkraniState extends State<VeriEkrani> {
           appBar: AppBar(
             title: const Text('Verilerim'),
             actions: [
+              IconButton(
+                tooltip: 'Analiz geçmişi',
+                icon: const Icon(Icons.history),
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AnalizGecmisiEkrani())),
+              ),
+              if (veri.isNotEmpty) IconButton(tooltip: 'Veri araçları', icon: const Icon(Icons.tune), onPressed: _araclar),
               if (veri.isNotEmpty)
-                IconButton(tooltip: 'Tümünü sil', icon: const Icon(Icons.delete_sweep), onPressed: () => _geriAlinabilir(context, 'Tüm veriler silindi', _depo.temizle())),
+                IconButton(tooltip: 'Tümünü sil', icon: const Icon(Icons.delete_sweep), onPressed: () => geriAlinabilir(context, 'Tüm veriler silindi', _depo.temizle())),
             ],
           ),
           body: Column(children: [
@@ -131,19 +160,34 @@ class _VeriEkraniState extends State<VeriEkrani> {
                         icon: yukleniyor
                             ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                             : const Icon(Icons.upload_file),
-                        label: const Text('CSV / Excel')),
+                        label: const Text('Dosyadan')),
                   ),
                 ),
               ]),
             ),
+            if (veri.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Sütunlar'), icon: Icon(Icons.view_list_outlined)),
+                    ButtonSegment(value: true, label: Text('Tablo'), icon: Icon(Icons.grid_on)),
+                  ],
+                  selected: {_tablo},
+                  onSelectionChanged: (s) => setState(() => _tablo = s.first),
+                ),
+              ),
             Expanded(
               child: veri.isEmpty
                   ? const BosDurum(
                       ikon: Icons.table_chart_outlined,
                       baslik: 'Henüz veri yok',
-                      aciklama: 'Elle bir sütun ekle ya da CSV/Excel dosyası yükle.',
+                      aciklama: 'Elle bir sütun ekle ya da CSV, Excel veya SPSS dosyası yükle.',
                     )
-                  : ListView.separated(
+                  : _tablo
+                      ? const TabloGorunumu()
+                      : ListView.separated(
                       itemCount: sutunlar.length,
                       separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (_, i) {
@@ -161,7 +205,7 @@ class _VeriEkraniState extends State<VeriEkrani> {
                           isThreeLine: true,
                           onTap: () => elleGir(context, ad),
                           trailing: IconButton(
-                              tooltip: '$ad sütununu sil', icon: const Icon(Icons.close), onPressed: () => _geriAlinabilir(context, '$ad silindi', _depo.sil(ad))),
+                              tooltip: '$ad sütununu sil', icon: const Icon(Icons.close), onPressed: () => geriAlinabilir(context, '$ad silindi', _depo.sil(ad))),
                         );
                       },
                     ),

@@ -130,7 +130,7 @@ Map<String, dynamic> hesapla(String ad, Veri veri, Map<String, dynamic> p) {
 // ---------- yardımcılar ----------
 
 /// pandas.to_numeric(errors="coerce") gibi: sayıya çevrilemeyen değer null olur.
-double? _sayiya(Object? v) {
+double? sayiya(Object? v) {
   final d = switch (v) {
     num n => n.toDouble(),
     String s => double.tryParse(s.trim()),
@@ -142,7 +142,7 @@ double? _sayiya(Object? v) {
 List<double> _sayisal(Veri veri, String sutun) {
   final ham = veri[sutun];
   if (ham == null) throw AnalizHatasi("'$sutun' sütunu bulunamadı");
-  final x = [for (final v in ham) ?_sayiya(v)];
+  final x = [for (final v in ham) ?sayiya(v)];
   if (x.length < 2) throw AnalizHatasi("'$sutun' sütununda en az 2 sayısal değer olmalı");
   return x;
 }
@@ -162,7 +162,7 @@ List<List<Object>> _cerceve(Veri veri, List<String> sutunlar,
     final satir = <Object>[];
     for (final s in sutunlar) {
       final v = veri[s]![i];
-      final d = sayisal ? _sayiya(v) : (v is double && v.isNaN ? null : v);
+      final d = sayisal ? sayiya(v) : (v is double && v.isNaN ? null : v);
       if (d == null) break;
       satir.add(d);
     }
@@ -193,7 +193,7 @@ double _varyans(List<double> x, [int ddof = 1]) {
 }
 
 /// numpy.percentile (yöntem "linear"), sıralı dizi üzerinde.
-double _yuzdelik(List<double> sirali, double q) {
+double yuzdelik(List<double> sirali, double q) {
   final konum = (sirali.length - 1) * q / 100;
   final i = konum.floor();
   final t = konum - i;
@@ -254,12 +254,12 @@ Map<String, dynamic> _ozet(String s, List<double> x) {
     'sutun': s,
     'n': n,
     'ortalama': _f(m),
-    'medyan': _f(_yuzdelik(sirali, 50)),
+    'medyan': _f(yuzdelik(sirali, 50)),
     'std_sapma': _f(math.sqrt(_varyans(x))),
     'varyans': _f(_varyans(x)),
     'min': _f(sirali.first),
-    'q1': _f(_yuzdelik(sirali, 25)),
-    'q3': _f(_yuzdelik(sirali, 75)),
+    'q1': _f(yuzdelik(sirali, 25)),
+    'q3': _f(yuzdelik(sirali, 75)),
     'maks': _f(sirali.last),
     'carpiklik': _f(sabit ? double.nan : moment(3) / math.pow(m2, 1.5)),
     'basiklik': _f(sabit ? double.nan : moment(4) / (m2 * m2) - 3),
@@ -564,7 +564,7 @@ Map<String, dynamic> _kutu(Veri veri, List<String> sutunlar) => {
           () {
             final x = _sayisal(veri, s);
             final sirali = _sirala(x);
-            final q1 = _yuzdelik(sirali, 25), med = _yuzdelik(sirali, 50), q3 = _yuzdelik(sirali, 75);
+            final q1 = yuzdelik(sirali, 25), med = yuzdelik(sirali, 50), q3 = yuzdelik(sirali, 75);
             final alt = q1 - 1.5 * (q3 - q1), ust = q3 + 1.5 * (q3 - q1);
             final icerde = x.where((v) => v >= alt && v <= ust);
             return {

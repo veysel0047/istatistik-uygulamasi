@@ -5,8 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Uygulamadaki tek veri seti: sütun adı → değerler. Veri ve Analiz sekmeleri bunu paylaşır.
 /// Her değişiklik cihaza kaydedilir; uygulama yeniden açılınca geri gelir.
-// shortcut: SharedPreferences'ta tek JSON; web'de ~5 MB sınırı var. Büyük veri setleri için
-// Aşama 6'daki Veri Yönetimi'nde dosyaya kaydetmeye geçilecek.
+// shortcut: SharedPreferences'ta tek JSON; web'de ~5 MB sınırı var. SPSS/Excel ile binlerce
+// satırlık veri yüklenmeye başlanırsa dosyaya kaydetmeye (path_provider) geçilmeli.
 class VeriDeposu extends ChangeNotifier {
   VeriDeposu._();
   static final ornek = VeriDeposu._();
@@ -60,6 +60,14 @@ class VeriDeposu extends ChangeNotifier {
   Map<String, List<dynamic>> temizle() {
     final once = Map.of(_veri);
     _veri.clear();
+    _degisti();
+    return once;
+  }
+
+  /// Veri araçlarının sonucunu yazar; "Geri al" için önceki hâli döner.
+  Map<String, List<dynamic>> uygula(Map<String, List<dynamic>> yeni) {
+    final once = Map.of(_veri);
+    _veri = Map.of(yeni);
     _degisti();
     return once;
   }

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import io
+import os
+import tempfile
 from typing import Any
 
 import pandas as pd
@@ -43,6 +45,27 @@ def analiz_yap(ad: str, istek: AnalizIstegi):
         raise HTTPException(400, str(e)) from e
 
 
+def _spss_oku(icerik: bytes) -> pd.DataFrame:
+    """SPSS .sav dosyasını okur; değer etiketleri (1 = "Kadın" gibi) uygulanır.
+
+    pyreadstat dosya yolu ister; geçici dosya okunduktan hemen sonra silinir.
+    """
+    import pyreadstat
+
+    fd, yol = tempfile.mkstemp(suffix=".sav")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(icerik)
+        df, _ = pyreadstat.read_sav(yol, apply_value_formats=True)
+    finally:
+        os.remove(yol)
+    # Etiketli sütunlar pandas Categorical olur; JSON'a düz değer gitsin.
+    for c in df.columns:
+        if isinstance(df[c].dtype, pd.CategoricalDtype):
+            df[c] = df[c].astype(object)
+    return df
+
+
 @app.post("/dosya")
 async def dosya_yukle(dosya: UploadFile = File(...)):
     icerik = await dosya.read()
@@ -52,11 +75,13 @@ async def dosya_yukle(dosya: UploadFile = File(...)):
     try:
         if ad.endswith((".xlsx", ".xls")):
             df = pd.read_excel(io.BytesIO(icerik))
+        elif ad.endswith(".sav"):
+            df = _spss_oku(icerik)
         elif ad.endswith((".csv", ".txt")):
             metin = icerik.decode("utf-8-sig", errors="replace")
             df = pd.read_csv(io.StringIO(metin), sep=None, engine="python")  # ; veya , otomatik
         else:
-            raise HTTPException(400, "Yalnızca CSV veya Excel (.xlsx) dosyası yükleyebilirsin")
+            raise HTTPException(400, "Yalnızca CSV, Excel (.xlsx) veya SPSS (.sav) dosyası yükleyebilirsin")
     except HTTPException:
         raise
     except Exception as e:

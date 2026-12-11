@@ -184,7 +184,7 @@ class _AnalizFormuState extends State<AnalizFormu> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.mesaj)));
       return;
     }
-    Tercihler.ornek.kullanildi(ad, baslik);
+    Tercihler.ornek.kullanildi(ad, baslik, sonuc: sonuc);
     Navigator.push(context, MaterialPageRoute(builder: (_) => SonucEkrani(baslik: baslik, sonuc: sonuc)));
   }
 

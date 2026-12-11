@@ -28,7 +28,8 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
   final _deger = TextEditingController();
   final _toplu = TextEditingController();
   final _degerOdak = FocusNode();
-  late final List<dynamic> _liste = [...?widget.degerler?.where((e) => e != null)];
+  // Eksik değerler (null) korunur: atılırsa sütun kısalır ve diğer sütunlarla satır hizası bozulur.
+  late final List<dynamic> _liste = [...?widget.degerler];
   bool _topluMod = false;
   int? _duzenlenen; // düzenlenen değerin sırası
   String? _adHatasi;
@@ -157,8 +158,7 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
             // ---- Girilen değerler ----
             if (_liste.isNotEmpty) ...[
               Row(children: [
-                Text('${_liste.length} değer', style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant)),
-                const Spacer(),
+                Expanded(child: Text('${_liste.length} değer', style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant))),
                 TextButton.icon(
                   onPressed: () => setState(() {
                     _liste.clear();
@@ -247,7 +247,7 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
         onTap: () => setState(() {
           _topluMod = false;
           _duzenlenen = i;
-          _deger.text = '$v';
+          _deger.text = v == null ? '' : '$v';
           _degerOdak.requestFocus();
         }),
         child: Padding(
@@ -255,7 +255,7 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text('${i + 1}', style: tt.labelSmall?.copyWith(color: cs.onSurfaceVariant)),
             const SizedBox(width: 8),
-            Text('$v', style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
+            Text(v == null ? '–' : '$v', style: tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
             InkWell(
               customBorder: const CircleBorder(),
               onTap: () => setState(() {
@@ -298,7 +298,7 @@ class _Ozet extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final sayilar = liste.whereType<num>().map((e) => e.toDouble()).toList();
-    final sayisal = liste.isNotEmpty && sayilar.length == liste.length;
+    final sayisal = sayilar.isNotEmpty && sayilar.length == liste.where((e) => e != null).length;
     String b(double? v) => v == null ? '–' : (v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2));
 
     final kutular = <(String, String, IconData)>[

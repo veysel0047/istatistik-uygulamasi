@@ -38,7 +38,7 @@ final List<Modul> moduller = [
   Modul(
     kimlik: 'veri',
     ad: 'Veri Yönetimi',
-    aciklama: 'Elle giriş, CSV ve Excel',
+    aciklama: 'Tablo, eksik veri, filtre, dönüştürme; CSV, Excel, SPSS',
     ikon: Icons.table_view_outlined,
     renk: const Color(0xFF0D9488),
     ac: (_) => Kabuk.sekme.value = Sekme.veri.index,

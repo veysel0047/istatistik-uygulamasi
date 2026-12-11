@@ -229,7 +229,13 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
    - `moduller/hesaplayicilar/`: 7 hesaplayıcı (girdi değiştikçe hesaplar, tam sayı alanında ondalığı reddeder), kritik değer tabloları (z, t, χ², F α = 0,05 / 0,01) cihazda üretilir.
    - Test: `test/hesap/hesaplayici_referans_uret.py` ile scipy + statsmodels referansı (güç 1e-8, n birebir); widget ve tablo testleri.
    - Kapsam dışı bırakılanlar: ANOVA / χ² / oran testleri için güç, eşit olmayan grup büyüklüğü.
-3. **Veri Yönetimi (tamamı)** — tablo düzenleme, değişken türü, eksik veri, aykırı değer, filtre, sıralama, dönüştürme, analiz geçmişi, SPSS `.sav` aktarımı (sunucuda `pyreadstat`, kullanıcı onayıyla).
+3. **Veri Yönetimi (tamamı)** ✅ (11.12.2026) — tablo düzenleme, değişken türü, eksik veri, aykırı değer, filtre, sıralama, dönüştürme, analiz geçmişi, SPSS `.sav` aktarımı (sunucuda `pyreadstat`, kullanıcı onayıyla).
+   - `cekirdek/veri/veri_islemleri.dart`: saf işlemler (girdiye dokunmaz, yeni veri döner): hizalama, eksik satır silme, ortalama/medyan/mod ile doldurma, Tukey aykırı değer (kutu grafiğiyle aynı çeyrekler), filtre, kararlı sıralama, ln/log/√/x²/1/x/z/merkezleme/sıra, iki sütun arası + − × ÷, sayısal ↔ kategorik.
+   - Veri ekranı: "Sütunlar / Tablo" görünümü (hücre düzenleme, satır ekleme, basılı tutarak silme; 50 satırlık sayfalar), "Veri araçları" menüsü (her araç önce önizler, uygulayınca "Geri al"), "Analiz geçmişi" (son 30 sonuç, veri değişse de kaydedildiği gibi açılır; yedeğe dahil).
+   - SPSS `.sav`: sunucuda `pyreadstat` (değer etiketleri uygulanır), gönderimden önce Excel'deki gibi izin sorulur.
+   - Düzeltme: sütun düzenleme ekranı eksik değerleri atıp sütunu kısaltıyordu (satırlar kayıyordu); artık korunuyor. Dar ekranda iki taşma giderildi.
+   - Test: `test/veri_islemleri_test.dart`, `test/veri_yonetimi_test.dart` (360 dp genişlikte), sunucuda SPSS testleri.
+   - Kapsam dışı: veriyi dosyaya kaydetme (hâlâ SharedPreferences), değişken ölçek düzeyi (sıralı/nominal) etiketi, birden çok koşullu filtre.
 4. **Grafik Stüdyosu (tamamı)** — başlık, renk, eksen, etiket, çizgi kalınlığı, gösterge, çıktı boyutu; yakınlaştırma/kaydırma/nokta inceleme; PNG dışa aktarma.
 5. **Simülasyon Laboratuvarı** — merkezî limit teoremi, örnekleme dağılımı, büyük sayılar yasası, güven aralığı kapsamı.
 6. **İstatistik Akademisi + Kütüphane** — dersler, terimler sözlüğü, yöntem kartları.
