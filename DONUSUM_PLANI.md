@@ -224,7 +224,11 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
    - `cekirdek/hesap/olasilik.dart`: yoğunluk, P(X ≤ x), P(X ≥ x), P(a ≤ X ≤ b), ters (kantil); kesiklide uçlar dahil. t'nin merkezinde ve üst kuyruklarda hassasiyet kaybı olmasın diye ayrı formüller.
    - `moduller/dagilimlar/`: dağılım seçimi, parametreler, 4 hesap türü (kritik değerde sol / sağ / iki yönlü), taralı grafik (kesiklide çubuk), ortalama/varyans. Girdi değiştikçe anında hesaplar.
    - Test: `test/hesap/olasilik_referans_uret.py` ile scipy'den 19 dağılım × yoğunluk/bdf/üst/ters/moment (göreli hata 1e-9, ters 1e-8); widget testleri.
-2. **İstatistiksel Hesaplayıcılar** — örneklem büyüklüğü, güç analizi, güven aralığı, z/t/χ²/F tabloları, etki büyüklüğü (Cohen d, η², Cramér V).
+2. **İstatistiksel Hesaplayıcılar** ✅ (11.12.2026) — örneklem büyüklüğü, güç analizi, güven aralığı, z/t/χ²/F tabloları, etki büyüklüğü (Cohen d, η², Cramér V).
+   - `cekirdek/hesap/hesaplayicilar.dart`: ortalama için t aralığı, oran için Wilson aralığı, Cohen d / Hedges g, kısmi η², Cramér V; t-testi gücü merkezî olmayan t ile (Lenth AS 243) ve hedef güç için en küçük n.
+   - `moduller/hesaplayicilar/`: 7 hesaplayıcı (girdi değiştikçe hesaplar, tam sayı alanında ondalığı reddeder), kritik değer tabloları (z, t, χ², F α = 0,05 / 0,01) cihazda üretilir.
+   - Test: `test/hesap/hesaplayici_referans_uret.py` ile scipy + statsmodels referansı (güç 1e-8, n birebir); widget ve tablo testleri.
+   - Kapsam dışı bırakılanlar: ANOVA / χ² / oran testleri için güç, eşit olmayan grup büyüklüğü.
 3. **Veri Yönetimi (tamamı)** — tablo düzenleme, değişken türü, eksik veri, aykırı değer, filtre, sıralama, dönüştürme, analiz geçmişi, SPSS `.sav` aktarımı (sunucuda `pyreadstat`, kullanıcı onayıyla).
 4. **Grafik Stüdyosu (tamamı)** — başlık, renk, eksen, etiket, çizgi kalınlığı, gösterge, çıktı boyutu; yakınlaştırma/kaydırma/nokta inceleme; PNG dışa aktarma.
 5. **Simülasyon Laboratuvarı** — merkezî limit teoremi, örnekleme dağılımı, büyük sayılar yasası, güven aralığı kapsamı.

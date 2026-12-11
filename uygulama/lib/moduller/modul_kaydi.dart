@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../kabuk.dart';
 import 'dagilimlar/dagilimlar_ekrani.dart';
 import 'grafik_studyosu/grafik_studyosu.dart';
+import 'hesaplayicilar/hesaplayicilar_ekrani.dart';
 
 /// Ana sayfadaki bir çalışma alanı. Yalnız çalışan modüller kayıtlıdır (plan K6): sahte kart yok.
 class Modul {
@@ -57,6 +58,14 @@ final List<Modul> moduller = [
     ikon: Icons.area_chart_outlined,
     renk: dagilimRengi,
     ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const DagilimlarEkrani())),
+  ),
+  Modul(
+    kimlik: 'hesaplayicilar',
+    ad: 'İstatistiksel Hesaplayıcılar',
+    aciklama: 'Güven aralığı, etki büyüklüğü, güç, örneklem, tablolar',
+    ikon: Icons.calculate_outlined,
+    renk: hesaplayiciRengi,
+    ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const HesaplayicilarEkrani())),
   ),
 ];
 
