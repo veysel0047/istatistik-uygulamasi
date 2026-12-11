@@ -16,12 +16,10 @@ class Tema {
     secim.value = TemaSecimi.values[i.clamp(0, TemaSecimi.values.length - 1)];
   }
 
-  /// Sistem → koyu → AMOLED → açık → sistem
-  static Future<void> degistir() async {
-    const sira = [TemaSecimi.sistem, TemaSecimi.koyu, TemaSecimi.amoled, TemaSecimi.acik];
-    secim.value = sira[(sira.indexOf(secim.value) + 1) % sira.length];
+  static Future<void> sec(TemaSecimi s) async {
+    secim.value = s;
     final p = await SharedPreferences.getInstance();
-    await p.setInt('tema', secim.value.index);
+    await p.setInt('tema', s.index);
   }
 
   static ThemeMode mod(TemaSecimi s) => switch (s) {
@@ -144,28 +142,4 @@ class Tema {
       }),
     );
   }
-}
-
-class TemaDugmesi extends StatelessWidget {
-  const TemaDugmesi({super.key});
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<TemaSecimi>(
-    valueListenable: Tema.secim,
-    builder: (_, s, _) => IconButton(
-      tooltip: switch (s) {
-        TemaSecimi.sistem => 'Sistem teması',
-        TemaSecimi.acik => 'Açık tema',
-        TemaSecimi.koyu => 'Koyu tema',
-        TemaSecimi.amoled => 'AMOLED tema',
-      },
-      icon: Icon(switch (s) {
-        TemaSecimi.sistem => Icons.brightness_auto,
-        TemaSecimi.acik => Icons.light_mode,
-        TemaSecimi.koyu => Icons.dark_mode,
-        TemaSecimi.amoled => Icons.contrast,
-      }),
-      onPressed: Tema.degistir,
-    ),
-  );
 }

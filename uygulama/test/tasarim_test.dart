@@ -42,16 +42,13 @@ void main() {
       }
     });
 
-    test('düğme dört temayı sırayla gezer ve kaydeder', () async {
+    test('seçilen tema kaydedilir ve geri yüklenir', () async {
       SharedPreferences.setMockInitialValues({});
+      await Tema.sec(TemaSecimi.amoled);
+      Tema.secim.value = TemaSecimi.sistem;
       await Tema.yukle();
-      final gorulen = <TemaSecimi>[];
-      for (var i = 0; i < 4; i++) {
-        await Tema.degistir();
-        gorulen.add(Tema.secim.value);
-      }
-      expect(gorulen, [TemaSecimi.koyu, TemaSecimi.amoled, TemaSecimi.acik, TemaSecimi.sistem]);
-      expect((await SharedPreferences.getInstance()).getInt('tema'), TemaSecimi.sistem.index);
+      expect(Tema.secim.value, TemaSecimi.amoled);
+      expect(Tema.mod(TemaSecimi.amoled), ThemeMode.dark);
     });
   });
 

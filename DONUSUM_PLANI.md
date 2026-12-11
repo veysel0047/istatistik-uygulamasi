@@ -175,7 +175,9 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
 - **Riskler:** `material_ui` geçişinde API farkları; Material 3 Expressive bileşenlerinin bu sürümde hangilerinin hazır olduğu (yoksa kendi bileşenlerimizle karşılanır).
 - **Test:** bileşen widget testleri (açık/koyu tema), kontrast ölçümü, mevcut 6 testin geçmesi.
 
-### Aşama 3 — Ana ekran ve navigasyon
+### Aşama 3 — Ana ekran ve navigasyon ✅ (11.12.2026)
+- **Yapılan:** `kabuk.dart` (alt çubuk / 600 dp üstünde yan ray, geri tuşu önce ana sayfaya), `moduller/ana_sayfa/*` (logo, arama, hızlı erişim, bento modüller, favoriler, son kullanılanlar, Düzenle: sırala/sabitle/gizle), `moduller/ayarlar/ayarlar_ekrani.dart` (tema, modüller, sunucu adresi, sürüm), `moduller/modul_kaydi.dart` (çalışan 3 modül: Analiz Merkezi, Veri Yönetimi, Grafik Stüdyosu), `cekirdek/ayarlar/tercihler.dart` (kalıcı), `cekirdek/depolama/veri_deposu.dart` (sekmeler arası ortak veri), `cekirdek/bilesenler/modul_karti.dart`. Analiz listesinde favori yıldızı; başarılı analizler "son kullanılanlar"a yazılır. `test/ana_sayfa_test.dart` (11 test; telefon/tablet, %200 yazı boyutu dahil).
+- **Plandan fark:** "Öğren" sekmesi Akademi modülü hazır olunca eklenecek (sahte sekme yok); şimdilik 4 sekme.
 - **Dosyalar:** `uygulama.dart`, `moduller/modul_kaydi.dart`, `moduller/ana_sayfa/*`, `cekirdek/ayarlar/ayar_deposu.dart`.
 - **İşlemler:** kontrol merkezi, alt çubuk / NavigationRail, modül sabitleme-gizleme-sıralama (kalıcı), evrensel arama, son kullanılanlar.
 - **Riskler:** mevcut "Verilerim" akışının bozulması → Veri sekmesi olarak aynen taşınır.

@@ -1,15 +1,26 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:istatistik_app/cekirdek/depolama/veri_deposu.dart';
 import 'package:istatistik_app/elle_giris_ekrani.dart';
+import 'package:istatistik_app/kabuk.dart';
 import 'package:istatistik_app/main.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    Kabuk.sekme.value = Sekme.anaSayfa.index;
+    VeriDeposu.ornek.temizle();
+  });
+
   test('elle girilen değerler ayrıştırılır', () {
     expect(ayristir('1,5; 2\n3 E'), [1.5, 2, 3, 'E']);
   });
 
   testWidgets('elle giriş: tek tek, toplu, düzenleme ve kaydetme', (t) async {
     await t.pumpWidget(const IstatistikApp());
+    await t.tap(find.text('Veri'));
+    await t.pumpAndSettle();
     expect(find.textContaining('Henüz veri yok'), findsOneWidget);
     expect(find.text('Analiz yap'), findsNothing);
 
@@ -54,5 +65,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('boy'), findsOneWidget);
     expect(find.text('Analiz yap'), findsOneWidget);
+    expect(VeriDeposu.ornek.veri['boy'], [170, 165.5, 181, 175]);
   });
 }

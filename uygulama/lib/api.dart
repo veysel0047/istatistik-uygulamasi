@@ -46,6 +46,17 @@ class Api {
     }
   }
 
+  static Future<List<Map<String, dynamic>>>? _katalog;
+
+  /// Analiz listesi, uygulama açık kaldıkça bir kez çekilir. Hata olursa bir sonraki çağrı yeniden dener.
+  static Future<List<Map<String, dynamic>>> katalog({bool yenile = false}) {
+    if (yenile) _katalog = null;
+    return _katalog ??= analizler()..catchError((Object _) {
+      _katalog = null;
+      return <Map<String, dynamic>>[];
+    });
+  }
+
   static Future<List<Map<String, dynamic>>> analizler() => _dene(() async {
         final r = await http.get(_u('/analizler'));
         return (_coz(r) as List).cast<Map<String, dynamic>>();

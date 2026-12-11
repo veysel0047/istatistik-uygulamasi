@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'cekirdek/ayarlar/tercihler.dart';
 import 'cekirdek/tasarim/tema.dart';
-import 'veri_ekrani.dart';
+import 'kabuk.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Api.yukle();
   await Tema.yukle();
+  await Tercihler.ornek.yukle();
   runApp(const IstatistikApp());
 }
 
@@ -24,7 +26,7 @@ class IstatistikApp extends StatelessWidget {
         themeMode: Tema.mod(secim),
         theme: Tema.acik,
         darkTheme: secim == TemaSecimi.amoled ? Tema.amoled : Tema.koyu,
-        home: const VeriEkrani(),
+        home: const Kabuk(),
       ),
     );
   }
