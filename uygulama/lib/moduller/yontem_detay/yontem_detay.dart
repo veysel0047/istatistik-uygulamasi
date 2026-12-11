@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
-import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../analiz_ekrani.dart';
 import '../../cekirdek/ayarlar/ayarlar.dart';
 import '../../cekirdek/bilesenler/bolum_basligi.dart';
 import '../../cekirdek/bilesenler/durumlar.dart';
+import '../../cekirdek/bilesenler/formul_gorunumu.dart';
 import '../../cekirdek/depolama/veri_deposu.dart';
 import '../../cekirdek/hesap/analizler.dart';
 import '../../cekirdek/icerik/yontem_icerigi.dart';
@@ -135,25 +135,6 @@ class _Sayfa extends StatelessWidget {
   );
 }
 
-class _Formul extends StatelessWidget {
-  final String tex;
-  const _Formul(this.tex);
-
-  @override
-  Widget build(BuildContext context) {
-    // Kalın yazı, formüldeki değişkenleri dik ve kalın gösterir; matematik normal ağırlıkla çizilir.
-    final stil = Theme.of(context).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w400);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(vertical: Bosluk.s),
-      child: Math.tex(
-        tex,
-        textStyle: stil,
-        onErrorFallback: (e) => Text(tex, style: stil),
-      ),
-    );
-  }
-}
 
 Widget _maddeler(BuildContext context, List<String> l) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,8 +193,8 @@ class _Genel extends StatelessWidget {
         const SizedBox(height: Bosluk.l),
         const BolumBasligi('HİPOTEZLER'),
         _kart([
-          _Formul(i.hipotezler!.h0),
-          _Formul(i.hipotezler!.h1),
+          FormulGorunumu(i.hipotezler!.h0),
+          FormulGorunumu(i.hipotezler!.h1),
           if (i.hipotezler!.aciklama case final a?) ...[
             const SizedBox(height: Bosluk.s),
             Text(a, style: tt.bodySmall),
@@ -233,7 +214,7 @@ class _Formuller extends StatelessWidget {
     for (final f in i.formuller)
       _kart([
         Text(f.ad, style: Theme.of(context).textTheme.titleSmall),
-        _Formul(f.tex),
+        FormulGorunumu(f.tex),
         if (f.aciklama case final a?)
           Text(a, style: Theme.of(context).textTheme.bodySmall),
       ]),
@@ -337,7 +318,7 @@ class _OrnekSekmesi extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(a.metin),
-                    if (a.tex case final t?) _Formul(t),
+                    if (a.tex case final t?) FormulGorunumu(t),
                   ],
                 ),
               ),

@@ -247,7 +247,15 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
    - `moduller/simulasyon/`: 4 deney; her biri kısa açıklama, kitle ve n / tekrar / güven denetimleri, grafikler (kitle şekli, yoğunluk ölçekli histogram + MLT'de N(μ, σ/√n) eğrisi, üç yürüyen ortalama, 100 aralık), gözlenen ve teorik değerler, "Yeniden örnekle". Açıklama metinleri benim yazdığım; akademik doğrulama kullanıcıda (K4).
    - Test: `test/simulasyon_test.dart` (kitle momentleri, yoğunluk integrali, MLT'de σ/√n, varyansın yansızlığı, BSY, normalde ≈%95 kapsama, üstelde küçük n'de altında), `test/simulasyon_ekrani_test.dart` (360 dp).
    - Kapsam dışı: kullanıcının kendi verisinden yeniden örnekleme (bootstrap), animasyonlu adım adım örnekleme.
-6. **İstatistik Akademisi + Kütüphane** — dersler, terimler sözlüğü, yöntem kartları.
+6. **İstatistik Akademisi + Kütüphane** ✅ (12.12.2026) — dersler, terimler sözlüğü, yöntem kartları.
+   - `assets/icerik/akademi/dersler.json`: temelden ileriye 8 ders (veri türleri → test seçimi). Her derste bölümler, gerekirse LaTeX formül, 3 çoktan seçmeli soru (açıklamalı) ve ilgili yöntem sayfası, simülasyon deneyi ya da modül bağlantıları.
+   - `assets/icerik/kutuphane/terimler.json`: 48 terim; Türkçe ve İngilizce adı, tanımı, gerekirse formülü, ilgili ders ve yöntem.
+   - `moduller/akademi/`: ilerleme (tamamlanan dersler `Tercihler`'de kalıcı; yedeğe otomatik girer), ders sayfası, soru kartı (seçince doğru cevap ve açıklama, "Yeniden dene").
+   - `moduller/kutuphane/`: Sözlük (Türkçe harf sırası; Türkçe ya da İngilizce arama; İ/ı duyarlı), Yöntemler (12 yöntem kategoriye göre, yöntem sayfasına açılır), Kaynakça (yöntem sayfalarındaki künyeler tekilleştirilir; yeni künye eklenmedi, hepsi "doğrulanmadı").
+   - Alt çubukta 5. sekme "Öğren" (Aşama 3'te ertelenen) Akademi'yi açar. `FormulGorunumu` ortak bileşene taşındı.
+   - Test: `test/akademi_test.dart` (içerik şeması, LaTeX, her bağlantının çözülmesi, Türkçe sıralama, kaynakça, 360 dp ders ve kütüphane akışı), ana sayfada Öğren sekmesi.
+   - **Doğrulanması gereken (K4):** ders ve terim metinlerini ben yazdım.
+   - Kapsam dışı: parametrik olmayan testler (derste "henüz yok" diye belirtildi), ders içi etkileşimli hesap, aralıklı tekrar.
 7. **Akademik Rapor Merkezi** — analiz sonuçlarından APA 7 metin ve tablo; PDF dışa aktarma (yeni paket: `pdf`).
 8. **Akıllı Asistan** (K2'ye göre) ve **Kod Laboratuvarı** (K3'e göre).
 9. **Makine Öğrenmesi** — lojistik regresyon, k-ortalamalar, karar ağacı, PCA (sunucuda scikit-learn; kullanıcı onayıyla).

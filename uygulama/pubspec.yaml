@@ -76,9 +76,11 @@ flutter:
         - asset: assets/fontlar/Inter-Bold.ttf
           weight: 700
 
-  # Yöntem sayfalarının içeriği (Aşama 5).
+  # Yöntem sayfalarının (Aşama 5), Akademi ve Kütüphane'nin (6f) içeriği.
   assets:
     - assets/icerik/yontemler/
+    - assets/icerik/akademi/
+    - assets/icerik/kutuphane/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

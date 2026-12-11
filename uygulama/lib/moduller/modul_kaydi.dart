@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../kabuk.dart';
+import 'akademi/akademi_ekrani.dart';
 import 'dagilimlar/dagilimlar_ekrani.dart';
 import 'grafik_studyosu/grafik_studyosu.dart';
 import 'hesaplayicilar/hesaplayicilar_ekrani.dart';
+import 'kutuphane/kutuphane_ekrani.dart';
 import 'simulasyon/simulasyon_ekrani.dart';
 
 /// Ana sayfadaki bir çalışma alanı. Yalnız çalışan modüller kayıtlıdır (plan K6): sahte kart yok.
@@ -75,6 +77,22 @@ final List<Modul> moduller = [
     ikon: Icons.casino_outlined,
     renk: simulasyonRengi,
     ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const SimulasyonLab())),
+  ),
+  Modul(
+    kimlik: 'akademi',
+    ad: 'İstatistik Akademisi',
+    aciklama: 'Temelden ileriye 8 ders, kısa sorular, ilerleme takibi',
+    ikon: Icons.school_outlined,
+    renk: akademiRengi,
+    ac: (_) => Kabuk.sekme.value = Sekme.ogren.index,
+  ),
+  Modul(
+    kimlik: 'kutuphane',
+    ad: 'İstatistik Kütüphanesi',
+    aciklama: 'Terimler sözlüğü, yöntem kartları, kaynakça',
+    ikon: Icons.local_library_outlined,
+    renk: kutuphaneRengi,
+    ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const KutuphaneEkrani())),
   ),
 ];
 

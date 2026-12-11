@@ -174,4 +174,13 @@ void main() {
     expect(gecenSure(s, s.add(const Duration(days: 2))), '2 gün önce');
     expect(gecenSure(s, s.add(const Duration(days: 30))), '10.05.2026');
   });
+
+  testWidgets('Öğren sekmesi Akademi\'yi açar', (t) async {
+    await ac(t);
+    await t.tap(find.text('Öğren'));
+    await t.pumpAndSettle();
+    expect(Kabuk.sekme.value, Sekme.ogren.index);
+    expect(find.text('İstatistik Akademisi'), findsWidgets);
+    expect(find.textContaining('ders tamamlandı'), findsOneWidget);
+  });
 }

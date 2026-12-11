@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import 'analiz_ekrani.dart';
 import 'guncelleme.dart';
+import 'moduller/akademi/akademi_ekrani.dart';
 import 'moduller/ana_sayfa/ana_sayfa.dart';
 import 'moduller/ayarlar/ayarlar_ekrani.dart';
 import 'veri_ekrani.dart';
 
-enum Sekme { anaSayfa, veri, analiz, ayarlar }
+enum Sekme { anaSayfa, veri, analiz, ogren, ayarlar }
 
 /// Uygulamanın iskeleti: telefonda alt çubuk, 600 dp ve üstünde (tablet, yatay) yan ray.
 class Kabuk extends StatefulWidget {
@@ -26,6 +27,7 @@ class _KabukState extends State<Kabuk> {
     (Icons.space_dashboard_outlined, Icons.space_dashboard, 'Ana sayfa'),
     (Icons.table_view_outlined, Icons.table_view, 'Veri'),
     (Icons.analytics_outlined, Icons.analytics, 'Analiz'),
+    (Icons.school_outlined, Icons.school, 'Öğren'),
     (Icons.tune_outlined, Icons.tune, 'Ayarlar'),
   ];
 
@@ -44,6 +46,7 @@ class _KabukState extends State<Kabuk> {
           AnaSayfa(),
           VeriEkrani(),
           AnalizListesi(),
+          AkademiEkrani(),
           AyarlarEkrani(),
         ]);
         void sec(int i) => Kabuk.sekme.value = i;

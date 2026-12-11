@@ -1,0 +1,452 @@
+[
+  {
+    "kimlik": "veri_turleri",
+    "baslik": "Veri ve değişken türleri",
+    "duzey": "Başlangıç",
+    "sure": 6,
+    "ozet": "Hangi analizi seçeceğin önce verinin türüne bağlıdır.",
+    "bolumler": [
+      {
+        "baslik": "Nitel ve nicel değişkenler",
+        "metin": "Nitel (kategorik) değişkenler bir gruba aitliği gösterir: cinsiyet, şehir, kan grubu gibi. Nicel (sayısal) değişkenler bir miktarı ölçer: boy, gelir, sınav puanı gibi. Kategorilere sayı kodu vermek (ör. kadın = 1, erkek = 2) onları nicel yapmaz; bu kodların ortalamasını almak anlamsızdır."
+      },
+      {
+        "baslik": "Ölçek düzeyleri",
+        "metin": "Sınıflama (nominal) ölçeğinde kategoriler arasında sıra yoktur (göz rengi). Sıralama (ordinal) ölçeğinde sıra vardır ama aralıklar eşit değildir (eğitim düzeyi, memnuniyet: az–orta–çok). Aralık ölçeğinde farklar anlamlıdır ama gerçek sıfır yoktur (°C cinsinden sıcaklık: 20 °C, 10 °C'nin iki katı sıcak değildir). Oran ölçeğinde gerçek sıfır vardır; oranlar da anlamlıdır (boy, ağırlık, gelir: 80 kg, 40 kg'ın iki katıdır)."
+      },
+      {
+        "baslik": "Kesikli ve sürekli",
+        "metin": "Kesikli değişkenler sayılarak elde edilir ve yalnız belirli değerleri alır (çocuk sayısı: 0, 1, 2 …). Sürekli değişkenler ölçülerek elde edilir ve bir aralıktaki her değeri alabilir (boy, süre). Bu ayrım, hangi olasılık dağılımının ve hangi grafiğin uygun olduğunu belirler: kesiklide çubuk grafik, süreklide histogram."
+      },
+      {
+        "baslik": "Neden önemli?",
+        "metin": "Ortalama ve standart sapma aralık ve oran ölçeğinde anlamlıdır. Sıralama ölçeğinde medyan ve yüzdelikler, sınıflama ölçeğinde frekans ve mod kullanılır. İki kategorik değişkenin ilişkisi ki-kare testiyle, iki sayısal değişkenin ilişkisi korelasyonla incelenir."
+      }
+    ],
+    "sorular": [
+      {
+        "soru": "°C cinsinden ölçülen hava sıcaklığı hangi ölçek düzeyindedir?",
+        "secenekler": ["Sınıflama", "Sıralama", "Aralık", "Oran"],
+        "dogru": 2,
+        "aciklama": "Farklar anlamlıdır ama 0 °C sıcaklığın yokluğu demek değildir; bu yüzden oran değil aralık ölçeğidir."
+      },
+      {
+        "soru": "\"İlkokul, lise, üniversite\" diye kodlanan eğitim düzeyi hangi ölçektedir?",
+        "secenekler": ["Sınıflama", "Sıralama", "Aralık", "Oran"],
+        "dogru": 1,
+        "aciklama": "Kategoriler arasında doğal bir sıra var ama aralıkların eşit olduğu söylenemez."
+      },
+      {
+        "soru": "Bir ailedeki çocuk sayısı için hangisi doğrudur?",
+        "secenekler": ["Sürekli, oran ölçeği", "Kesikli, oran ölçeği", "Kesikli, sınıflama ölçeği", "Sürekli, aralık ölçeği"],
+        "dogru": 1,
+        "aciklama": "Sayılarak elde edilir (kesikli) ve gerçek sıfırı vardır: 0 çocuk, çocuğun olmaması demektir."
+      }
+    ],
+    "ilgili": [
+      {"tur": "yontem", "ad": "tanimlayici"},
+      {"tur": "yontem", "ad": "ki_kare"}
+    ]
+  },
+  {
+    "kimlik": "merkezi_egilim",
+    "baslik": "Merkezî eğilim ve yayılım",
+    "duzey": "Başlangıç",
+    "sure": 8,
+    "ozet": "Bir veri setini iki soruyla özetle: değerler nerede toplanıyor, ne kadar dağılıyor?",
+    "bolumler": [
+      {
+        "baslik": "Ortalama, medyan, mod",
+        "metin": "Ortalama tüm değerlerin toplamının gözlem sayısına bölümüdür. Medyan, değerler sıralandığında ortadaki değerdir. Mod en sık görülen değerdir. Ortalama her değeri kullanır, bu yüzden aykırı değerlerden çok etkilenir; medyan etkilenmez.",
+        "tex": "\\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i"
+      },
+      {
+        "baslik": "Çarpıklık ve doğru ölçü",
+        "metin": "Gelir gibi sağa çarpık verilerde birkaç çok büyük değer ortalamayı yukarı çeker; ortalama medyandan büyük çıkar. Bu durumda \"tipik\" değeri medyan daha iyi anlatır. Simetrik verilerde ortalama ve medyan birbirine yakındır."
+      },
+      {
+        "baslik": "Varyans ve standart sapma",
+        "metin": "Varyans, değerlerin ortalamadan farklarının karelerinin ortalamasıdır. Örneklemde n yerine n − 1'e bölünür; böylece kitle varyansını sistematik olarak küçük tahmin etmez. Standart sapma varyansın kareköküdür ve verinin kendi birimindedir.",
+        "tex": "s = \\sqrt{\\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}{n-1}}"
+      },
+      {
+        "baslik": "Çeyrekler ve kutu grafiği",
+        "metin": "Birinci çeyrek (Q1) verinin %25'inin, üçüncü çeyrek (Q3) %75'inin altında kaldığı değerdir. Çeyrekler arası açıklık IQR = Q3 − Q1, ortadaki %50'nin genişliğidir ve aykırı değerlerden etkilenmez. Kutu grafiğinde Q1 − 1,5·IQR'nin altındaki ya da Q3 + 1,5·IQR'nin üstündeki değerler olası aykırı değer olarak işaretlenir (Tukey kuralı)."
+      }
+    ],
+    "sorular": [
+      {
+        "soru": "Bir şirkette çalışanların maaşı sağa çarpık dağılıyor. \"Tipik\" maaşı en iyi hangisi anlatır?",
+        "secenekler": ["Ortalama", "Medyan", "Varyans", "En büyük değer"],
+        "dogru": 1,
+        "aciklama": "Birkaç yüksek maaş ortalamayı yukarı çeker; medyan bu uç değerlerden etkilenmez."
+      },
+      {
+        "soru": "Boy santimetre (cm) cinsinden ölçüldüyse standart sapmanın birimi nedir?",
+        "secenekler": ["cm", "cm²", "Birimsiz", "%"],
+        "dogru": 0,
+        "aciklama": "Varyansın birimi cm²'dir; karekökü olan standart sapma yeniden cm'dir."
+      },
+      {
+        "soru": "Aykırı değerlerden en az etkilenen yayılım ölçüsü hangisidir?",
+        "secenekler": ["Açıklık (en büyük − en küçük)", "Varyans", "Standart sapma", "Çeyrekler arası açıklık"],
+        "dogru": 3,
+        "aciklama": "IQR yalnız ortadaki %50'ye bakar; uçlardaki değerler onu değiştirmez."
+      }
+    ],
+    "ilgili": [
+      {"tur": "yontem", "ad": "tanimlayici"},
+      {"tur": "yontem", "ad": "kutu"},
+      {"tur": "yontem", "ad": "histogram"}
+    ]
+  },
+  {
+    "kimlik": "normal_dagilim",
+    "baslik": "Normal dağılım ve z puanı",
+    "duzey": "Başlangıç",
+    "sure": 7,
+    "ozet": "Çan eğrisi, birçok testin dayandığı dağılımdır.",
+    "bolumler": [
+      {
+        "baslik": "Normal dağılımın özellikleri",
+        "metin": "Normal dağılım simetrik ve tek tepelidir; ortalaması, medyanı ve modu aynıdır. İki parametreyle tanımlanır: ortalama μ (merkez) ve standart sapma σ (genişlik). Ölçüm hataları ve birçok biyolojik ölçü yaklaşık normal dağılır, ama her veri normal değildir; gelir, bekleme süresi gibi veriler çoğu zaman çarpıktır."
+      },
+      {
+        "baslik": "68–95–99,7 kuralı",
+        "metin": "Normal dağılımda değerlerin yaklaşık %68'i μ ± 1σ, %95'i μ ± 2σ, %99,7'si μ ± 3σ aralığındadır. Tam %95 için sınır ±1,96σ'dır; güven aralıklarında görülen 1,96 sayısı buradan gelir."
+      },
+      {
+        "baslik": "z puanı",
+        "metin": "z puanı bir değerin ortalamadan kaç standart sapma uzakta olduğunu söyler. Farklı ölçeklerdeki puanları karşılaştırmayı sağlar: matematikte z = 1,5 alan öğrenci, Türkçede z = 0,5 alana göre kendi sınıfında daha üst sıradadır.",
+        "tex": "z = \\frac{x - \\mu}{\\sigma}"
+      },
+      {
+        "baslik": "Normalliği kontrol etmek",
+        "metin": "Histogram ve Q–Q grafiği şekle bakmayı sağlar; Shapiro-Wilk testi normallikten sapmayı sınar. Büyük örneklemlerde küçük ve önemsiz sapmalar bile anlamlı çıkabilir, küçük örneklemlerde ise büyük sapmalar fark edilmeyebilir; bu yüzden test sonucu grafikle birlikte yorumlanır."
+      }
+    ],
+    "sorular": [
+      {
+        "soru": "IQ puanları μ = 100, σ = 15 ile normal dağılıyor. 130 puanın z değeri kaçtır?",
+        "secenekler": ["1", "1,5", "2", "30"],
+        "dogru": 2,
+        "aciklama": "z = (130 − 100) / 15 = 2. Bu kişi ortalamanın 2 standart sapma üstündedir."
+      },
+      {
+        "soru": "Normal dağılımda değerlerin yaklaşık yüzde kaçı μ ± 1σ arasındadır?",
+        "secenekler": ["%50", "%68", "%95", "%99,7"],
+        "dogru": 1,
+        "aciklama": "68–95–99,7 kuralının ilk adımı: yaklaşık %68."
+      },
+      {
+        "soru": "n = 5000 olan bir veride Shapiro-Wilk p = 0,01 çıktı, histogram ise neredeyse çan biçiminde. En makul yorum hangisi?",
+        "secenekler": [
+          "Veri kesinlikle normal değil, t testi kullanılamaz",
+          "Büyük örneklemde küçük bir sapma anlamlı çıkmış olabilir; grafik ve örneklem büyüklüğüyle birlikte değerlendirilmeli",
+          "Shapiro-Wilk testi büyük örneklemde hep yanlış sonuç verir",
+          "p < 0,05 olduğu için veri normaldir"
+        ],
+        "dogru": 1,
+        "aciklama": "Büyük n testin gücünü artırır; önemsiz sapmalar da anlamlı çıkar. Ayrıca büyük örneklemde ortalamaya dayalı testler MLT sayesinde normallikten sapmaya dayanıklıdır."
+      }
+    ],
+    "ilgili": [
+      {"tur": "yontem", "ad": "normallik"},
+      {"tur": "yontem", "ad": "histogram"},
+      {"tur": "modul", "ad": "dagilimlar"}
+    ]
+  },
+  {
+    "kimlik": "orneklem_mlt",
+    "baslik": "Örneklem, standart hata ve merkezî limit teoremi",
+    "duzey": "Başlangıç",
+    "sure": 8,
+    "ozet": "Elimizdeki tek örneklemden kitle hakkında nasıl konuşabiliyoruz?",
+    "bolumler": [
+      {
+        "baslik": "Kitle ve örneklem",
+        "metin": "Kitle (anakütle), hakkında bilgi edinmek istediğimiz tüm birimlerdir; örneklem, kitleden seçilen ve gerçekten ölçtüğümüz kısımdır. Kitleyi özetleyen sayıya parametre (μ, σ), örneklemi özetleyen sayıya istatistik (x̄, s) denir. Parametre sabittir ama genellikle bilinmez; istatistik örneklemden örnekleme değişir."
+      },
+      {
+        "baslik": "Örnekleme dağılımı",
+        "metin": "Aynı büyüklükte çok sayıda örneklem çekip her birinde ortalamayı hesaplasaydık, bu ortalamaların dağılımına ortalamanın örnekleme dağılımı denirdi. Simülasyon Laboratuvarı'nda bunu binlerce kez yaparak görebilirsin."
+      },
+      {
+        "baslik": "Standart hata",
+        "metin": "Örnekleme dağılımının standart sapmasına standart hata denir. Ortalama için σ/√n'dir; σ bilinmediğinde s/√n ile tahmin edilir. Örneklem büyüklüğünü 4 katına çıkarmak standart hatayı yarıya indirir.",
+        "tex": "SH(\\bar{x}) = \\frac{\\sigma}{\\sqrt{n}}"
+      },
+      {
+        "baslik": "Merkezî limit teoremi",
+        "metin": "Kitle normal olmasa bile, n yeterince büyük olduğunda örnek ortalamalarının dağılımı yaklaşık normaldir; ortalaması μ, standart sapması σ/√n'dir. Teorem verinin kendisinin normalleştiğini söylemez, ortalamaların dağılımından söz eder. \"n ≥ 30\" sık kullanılan kaba bir kuraldır; kitle ne kadar çarpıksa o kadar büyük n gerekir."
+      },
+      {
+        "baslik": "Büyük sayılar yasası",
+        "metin": "Gözlem sayısı arttıkça örneklem ortalaması kitle ortalamasına yaklaşır. Bu, uzun vadeli bir davranıştır: kısa bir dizide oluşan sapmanın sonraki gözlemlerle \"telafi edilmesi\" beklenmez (kumarbaz yanılgısı)."
+      }
+    ],
+    "sorular": [
+      {
+        "soru": "Örneklem büyüklüğü 25'ten 100'e çıkarılırsa ortalamanın standart hatası ne olur?",
+        "secenekler": ["Değişmez", "Yarıya iner", "Dörtte birine iner", "İki katına çıkar"],
+        "dogru": 1,
+        "aciklama": "SH = σ/√n; √100 / √25 = 2 olduğundan standart hata yarıya iner."
+      },
+      {
+        "soru": "Merkezî limit teoremi neyin normale yaklaştığını söyler?",
+        "secenekler": [
+          "Büyük örneklemdeki verinin kendisinin",
+          "Kitlenin",
+          "Örnek ortalamalarının dağılımının",
+          "Standart sapmanın"
+        ],
+        "dogru": 2,
+        "aciklama": "Çarpık bir kitleden alınan büyük bir örneklem de çarpıktır; normale yaklaşan, ortalamaların dağılımıdır."
+      },
+      {
+        "soru": "Hangisi bir parametredir?",
+        "secenekler": ["Örneklem ortalaması x̄", "Kitle ortalaması μ", "Örneklem standart sapması s", "Test istatistiği t"],
+        "dogru": 1,
+        "aciklama": "Parametreler kitleyi tanımlar ve sabittir; diğerleri örneklemden hesaplanan istatistiklerdir."
+      }
+    ],
+    "ilgili": [
+      {"tur": "simulasyon", "ad": "Merkezî limit teoremi"},
+      {"tur": "simulasyon", "ad": "Örnekleme dağılımı"},
+      {"tur": "simulasyon", "ad": "Büyük sayılar yasası"}
+    ]
+  },
+  {
+    "kimlik": "guven_araligi",
+    "baslik": "Güven aralıkları",
+    "duzey": "Orta",
+    "sure": 7,
+    "ozet": "Tek bir sayı yerine, belirsizliği de gösteren bir aralık ver.",
+    "bolumler": [
+      {
+        "baslik": "Nokta ve aralık tahmini",
+        "metin": "Örneklem ortalaması x̄, μ'nün nokta tahminidir ama neredeyse hiçbir zaman tam ona eşit değildir. Güven aralığı, tahminin ne kadar kesin olduğunu da gösterir: x̄ ± (kritik değer) × (standart hata)."
+      },
+      {
+        "baslik": "Ortalama için t aralığı",
+        "metin": "σ bilinmediğinde standart hata s/√n ile tahmin edilir ve kritik değer n − 1 serbestlik dereceli t dağılımından alınır. Küçük örneklemde t kritik değeri 1,96'dan büyüktür; aralık bu ek belirsizlik kadar genişler.",
+        "tex": "\\bar{x} \\pm t_{1-\\alpha/2,\\,n-1} \\cdot \\frac{s}{\\sqrt{n}}"
+      },
+      {
+        "baslik": "Doğru yorum",
+        "metin": "\"%95 güven\" yöntemin bir özelliğidir: bu yöntemi çok kez uygularsak aralıkların yaklaşık %95'i μ'yü kapsar. Hesaplanmış tek bir aralık μ'yü ya kapsar ya kapsamaz; \"μ %95 olasılıkla bu aralıktadır\" demek klasik (frekansçı) yaklaşımda doğru değildir."
+      },
+      {
+        "baslik": "Genişliği ne belirler?",
+        "metin": "Güven düzeyi arttıkça (%95'ten %99'a) aralık genişler. Örneklem büyüdükçe standart hata küçülür ve aralık daralır. Verideki yayılım (s) büyüdükçe aralık genişler."
+      }
+    ],
+    "sorular": [
+      {
+        "soru": "Bir araştırmada ortalama için %95 güven aralığı [48, 56] bulundu. Hangisi doğru bir yorumdur?",
+        "secenekler": [
+          "μ'nün bu aralıkta olma olasılığı %95'tir",
+          "Verilerin %95'i 48 ile 56 arasındadır",
+          "Bu yöntemle kurulan aralıkların uzun vadede yaklaşık %95'i μ'yü kapsar",
+          "Örneklem ortalamasının %95 olasılıkla bu aralıkta olduğu söylenebilir"
+        ],
+        "dogru": 2,
+        "aciklama": "Güven düzeyi tek aralığa değil yönteme aittir. Aralık verinin yayılımını değil, μ'nün tahminini gösterir."
+      },
+      {
+        "soru": "Diğer her şey aynıyken güven düzeyi %95'ten %99'a çıkarılırsa aralık ne olur?",
+        "secenekler": ["Daralır", "Genişler", "Değişmez", "Kayar ama genişliği değişmez"],
+        "dogru": 1,
+        "aciklama": "Daha fazla güven için daha büyük kritik değer gerekir (1,96 yerine 2,58 civarı); aralık genişler."
+      },
+      {
+        "soru": "Aralığı yarı genişliğe indirmek için örneklem büyüklüğü yaklaşık kaç katına çıkarılmalıdır?",
+        "secenekler": ["2", "4", "8", "Değiştirilemez"],
+        "dogru": 1,
+        "aciklama": "Genişlik 1/√n ile orantılıdır; yarıya indirmek için n'yi 4 katına çıkarmak gerekir."
+      }
+    ],
+    "ilgili": [
+      {"tur": "simulasyon", "ad": "Güven aralığı kapsamı"},
+      {"tur": "yontem", "ad": "t_tek"},
+      {"tur": "modul", "ad": "hesaplayicilar"}
+    ]
+  },
+  {
+    "kimlik": "hipotez_testi",
+    "baslik": "Hipotez testinin mantığı ve p değeri",
+    "duzey": "Orta",
+    "sure": 9,
+    "ozet": "\"Bu fark tesadüf olabilir mi?\" sorusunu sistemli biçimde yanıtla.",
+    "bolumler": [
+      {
+        "baslik": "Sıfır ve alternatif hipotez",
+        "metin": "Sıfır hipotezi (H₀) \"etki yok, fark yok\" der: μ = μ₀, μ₁ = μ₂ gibi. Alternatif hipotez (H₁) araştırmacının göstermek istediği durumdur. Test, H₀ doğru olsaydı gözlediğimiz verinin ne kadar şaşırtıcı olacağını ölçer."
+      },
+      {
+        "baslik": "Test istatistiği",
+        "metin": "Test istatistiği, gözlenen farkı beklenen rastlantısal değişkenlikle karşılaştırır. Örneğin tek örneklem t testinde fark, standart hataya bölünür. Değer sıfırdan uzaklaştıkça veri H₀ ile daha az uyumludur.",
+        "tex": "t = \\frac{\\bar{x} - \\mu_0}{s/\\sqrt{n}}"
+      },
+      {
+        "baslik": "p değeri",
+        "metin": "p değeri, H₀ doğru olsaydı en az gözlenen kadar uç bir sonuç elde etme olasılığıdır. p küçükse veri H₀ ile zor bağdaşır. p değeri, H₀'ın doğru olma olasılığı değildir; etkinin büyüklüğünü ya da önemini de göstermez."
+      },
+      {
+        "baslik": "Karar ve dil",
+        "metin": "Önceden seçilen anlamlılık düzeyi α (çoğunlukla 0,05) ile karşılaştırılır: p ≤ α ise H₀ reddedilir. p > α ise H₀ \"reddedilemez\"; bu, H₀'ın doğru olduğunun kanıtı değildir, yalnızca verinin farkı göstermeye yetmediği anlamına gelir. Raporda p değeri kesin hâliyle (ör. p = 0,032) ve etki büyüklüğüyle birlikte verilir."
+      }
+    ],
+    "sorular": [
+      {
+        "soru": "α = 0,05 iken p = 0,03 bulundu. Karar nedir?",
+        "secenekler": ["H₀ reddedilir", "H₀ reddedilemez", "H₁ reddedilir", "Karar verilemez"],
+        "dogru": 0,
+        "aciklama": "p ≤ α olduğu için H₀ reddedilir; sonuç istatistiksel olarak anlamlıdır."
+      },
+      {
+        "soru": "p = 0,03 için hangi ifade doğrudur?",
+        "secenekler": [
+          "H₀'ın doğru olma olasılığı %3'tür",
+          "H₀ doğru olsaydı, bu kadar ya da daha uç bir sonuç elde etme olasılığı %3 olurdu",
+          "Sonucun tesadüf olma olasılığı %97'dir",
+          "Etki büyüktür"
+        ],
+        "dogru": 1,
+        "aciklama": "p değeri H₀ varsayılarak hesaplanır; H₀ hakkında doğrudan olasılık vermez ve etkinin büyüklüğünü göstermez."
+      },
+      {
+        "soru": "p = 0,40 bulunduğunda en doğru ifade hangisidir?",
+        "secenekler": [
+          "İki grup aynıdır, kanıtlandı",
+          "H₀ kabul edilir",
+          "Fark olduğuna dair yeterli kanıt bulunamadı; H₀ reddedilemedi",
+          "Örneklem yanlış seçilmiştir"
+        ],
+        "dogru": 2,
+        "aciklama": "Kanıt yokluğu, yokluğun kanıtı değildir. Özellikle küçük örneklemde gerçek bir fark gözden kaçabilir."
+      }
+    ],
+    "ilgili": [
+      {"tur": "yontem", "ad": "t_tek"},
+      {"tur": "yontem", "ad": "t_bagimsiz"}
+    ]
+  },
+  {
+    "kimlik": "hatalar_guc",
+    "baslik": "Hata türleri, güç ve etki büyüklüğü",
+    "duzey": "Orta",
+    "sure": 8,
+    "ozet": "Anlamlı olmak, önemli olmak demek değildir.",
+    "bolumler": [
+      {
+        "baslik": "Tip I ve Tip II hata",
+        "metin": "Tip I hata, H₀ doğruyken onu reddetmektir (yanlış alarm); olasılığı α'dır. Tip II hata, H₀ yanlışken onu reddedememektir (gerçek etkiyi kaçırmak); olasılığı β ile gösterilir. α'yı küçültmek Tip I hatayı azaltır ama, diğer her şey aynıyken, Tip II hatayı artırır."
+      },
+      {
+        "baslik": "Test gücü",
+        "metin": "Güç (1 − β), gerçek bir etki varken onu yakalama olasılığıdır. Araştırmalarda genellikle en az 0,80 hedeflenir. Gücü artıranlar: daha büyük örneklem, daha büyük gerçek etki, daha az gürültülü ölçüm ve daha büyük α. Güç analizi, çalışmadan önce gerekli örneklem büyüklüğünü bulmak için yapılır."
+      },
+      {
+        "baslik": "Etki büyüklüğü",
+        "metin": "Etki büyüklüğü farkın ya da ilişkinin ne kadar büyük olduğunu, örneklem büyüklüğünden bağımsız olarak gösterir. İki ortalama için Cohen d, farkı standart sapmaya böler. Cohen'in kaba ölçütleri: 0,2 küçük, 0,5 orta, 0,8 büyük; ama alanın kendi bağlamı daha önemlidir.",
+        "tex": "d = \\frac{\\bar{x}_1 - \\bar{x}_2}{s_{\\text{ortak}}}"
+      },
+      {
+        "baslik": "İstatistiksel ve pratik anlamlılık",
+        "metin": "Çok büyük örneklemlerde önemsiz derecede küçük farklar bile anlamlı (p < 0,05) çıkar. Küçük örneklemlerde ise önemli bir etki anlamlı çıkmayabilir. Bu yüzden p değerinin yanında etki büyüklüğü ve güven aralığı da raporlanır."
+      }
+    ],
+    "sorular": [
+      {
+        "soru": "Bir ilacın gerçekte hiçbir etkisi yokken araştırma \"etkili\" sonucuna varıyor. Bu hangi hatadır?",
+        "secenekler": ["Tip I hata", "Tip II hata", "Örnekleme hatası değil, ölçüm hatası", "Hata yoktur"],
+        "dogru": 0,
+        "aciklama": "Doğru olan H₀ (etki yok) reddedilmiştir: Tip I hata."
+      },
+      {
+        "soru": "Güç 0,80 ne anlama gelir?",
+        "secenekler": [
+          "Sonucun %80 doğru olması",
+          "Gerçek bir etki varsa, testin onu %80 olasılıkla anlamlı bulması",
+          "H₀'ın %80 olasılıkla yanlış olması",
+          "α'nın 0,20 olması"
+        ],
+        "dogru": 1,
+        "aciklama": "Güç = 1 − β; burada β = 0,20, yani gerçek etkiyi kaçırma olasılığı %20."
+      },
+      {
+        "soru": "n = 50 000 olan bir çalışmada iki grup arasında p < 0,001 ama Cohen d = 0,03 bulundu. En iyi yorum hangisi?",
+        "secenekler": [
+          "Etki çok büyüktür",
+          "Fark istatistiksel olarak anlamlı ama pratikte önemsiz derecede küçüktür",
+          "Sonuç hatalıdır, çünkü p çok küçüktür",
+          "Etki büyüklüğü hesaplanamaz"
+        ],
+        "dogru": 1,
+        "aciklama": "Büyük örneklem küçük farkları da anlamlı yapar; d = 0,03 \"küçük\" eşiğinin bile çok altındadır."
+      }
+    ],
+    "ilgili": [
+      {"tur": "modul", "ad": "hesaplayicilar"},
+      {"tur": "yontem", "ad": "t_bagimsiz"}
+    ]
+  },
+  {
+    "kimlik": "test_secimi",
+    "baslik": "Hangi testi seçmeliyim?",
+    "duzey": "Orta",
+    "sure": 8,
+    "ozet": "Araştırma sorusu, değişken türü ve tasarım testi belirler.",
+    "bolumler": [
+      {
+        "baslik": "Önce soruyu belirle",
+        "metin": "Bir farkı mı (gruplar arası), bir ilişkiyi mi (değişkenler arası), yoksa bir tahmini mi (bir değişkeni diğerlerinden kestirmek) araştırıyorsun? Sonra değişkenlerin türüne (kategorik / sayısal) ve gözlemlerin bağımsız mı yoksa aynı kişilerden tekrarlı mı alındığına bak."
+      },
+      {
+        "baslik": "Ortalamaları karşılaştırmak",
+        "metin": "Tek grubun ortalaması bilinen bir değerle: tek örneklem t testi. İki bağımsız grup (ör. kadın–erkek): bağımsız örneklemler t testi. Aynı kişilerin iki ölçümü (ör. ön test–son test): eşleştirilmiş t testi. Üç ya da daha çok bağımsız grup: tek yönlü ANOVA; birden çok t testi yapmak Tip I hata olasılığını şişirir."
+      },
+      {
+        "baslik": "İlişki ve tahmin",
+        "metin": "İki kategorik değişkenin ilişkisi: ki-kare bağımsızlık testi. İki sayısal değişkenin doğrusal ilişkisi: Pearson korelasyonu (önce saçılım grafiğine bak). Bir sayısal değişkeni bir ya da daha çok değişkenden tahmin etmek: doğrusal regresyon. Korelasyon ve regresyon tek başına neden–sonuç ilişkisi göstermez."
+      },
+      {
+        "baslik": "Varsayımlar sağlanmazsa",
+        "metin": "Küçük örneklemde veri belirgin biçimde normal değilse ya da sıralama ölçeğindeyse parametrik olmayan karşılıklar kullanılır: bağımsız t yerine Mann-Whitney U, eşleştirilmiş t yerine Wilcoxon işaretli sıralar, ANOVA yerine Kruskal-Wallis, Pearson yerine Spearman. Grupların varyansları eşit değilse bağımsız t testinde Welch düzeltmesi kullanılır. Bu parametrik olmayan testler uygulamada henüz yok."
+      }
+    ],
+    "sorular": [
+      {
+        "soru": "Aynı 20 öğrencinin bir eğitimden önceki ve sonraki puanları karşılaştırılacak. Hangi test uygun?",
+        "secenekler": ["Bağımsız örneklemler t testi", "Eşleştirilmiş t testi", "Ki-kare testi", "Tek yönlü ANOVA"],
+        "dogru": 1,
+        "aciklama": "Ölçümler aynı kişilerden alındığı için birbirine bağlıdır; farklar üzerinden eşleştirilmiş t testi yapılır."
+      },
+      {
+        "soru": "Sigara içme (evet/hayır) ile cinsiyetin ilişkili olup olmadığı soruluyor. Hangi test uygun?",
+        "secenekler": ["Pearson korelasyonu", "Bağımsız örneklemler t testi", "Ki-kare bağımsızlık testi", "Regresyon"],
+        "dogru": 2,
+        "aciklama": "İki değişken de kategoriktir; çapraz tablodaki gözlenen ve beklenen frekanslar karşılaştırılır."
+      },
+      {
+        "soru": "Üç farklı öğretim yönteminin sınav ortalamaları karşılaştırılacak. Neden üç ayrı t testi yerine ANOVA kullanılır?",
+        "secenekler": [
+          "t testi üç grupla hesaplanamaz",
+          "Birden çok t testi toplam Tip I hata olasılığını artırır",
+          "ANOVA her zaman daha küçük p verir",
+          "ANOVA normallik varsayımı gerektirmez"
+        ],
+        "dogru": 1,
+        "aciklama": "Her test α = 0,05 ile yapılırsa, üç karşılaştırmada en az bir yanlış alarm olasılığı yaklaşık %14'e çıkar."
+      }
+    ],
+    "ilgili": [
+      {"tur": "yontem", "ad": "t_eslestirilmis"},
+      {"tur": "yontem", "ad": "anova"},
+      {"tur": "yontem", "ad": "ki_kare"},
+      {"tur": "yontem", "ad": "korelasyon"},
+      {"tur": "yontem", "ad": "regresyon"}
+    ]
+  }
+]

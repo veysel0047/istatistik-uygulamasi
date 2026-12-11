@@ -27,6 +27,9 @@ class Tercihler extends ChangeNotifier {
   final Set<String> gizliModuller = {};
   final Set<String> sabitModuller = {};
 
+  /// Akademi'de tamamlandı olarak işaretlenen derslerin kimlikleri.
+  final Set<String> tamamlananDersler = {};
+
   Future<void> yukle() async {
     final p = await SharedPreferences.getInstance();
     favoriler
@@ -61,6 +64,9 @@ class Tercihler extends ChangeNotifier {
     sabitModuller
       ..clear()
       ..addAll(p.getStringList('modul_sabit') ?? []);
+    tamamlananDersler
+      ..clear()
+      ..addAll(p.getStringList('tamamlanan_dersler') ?? []);
     notifyListeners();
   }
 
@@ -77,6 +83,12 @@ class Tercihler extends ChangeNotifier {
     await p.setStringList('modul_sirasi', modulSirasi);
     await p.setStringList('modul_gizli', gizliModuller.toList());
     await p.setStringList('modul_sabit', sabitModuller.toList());
+    await p.setStringList('tamamlanan_dersler', tamamlananDersler.toList());
+  }
+
+  Future<void> dersDegistir(String kimlik) {
+    if (!tamamlananDersler.remove(kimlik)) tamamlananDersler.add(kimlik);
+    return _kaydet();
   }
 
   bool favoriMi(String ad) => favoriler.containsKey(ad);
