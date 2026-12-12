@@ -16,6 +16,7 @@ import '../erisilebilirlik/ekranlar.dart';
 // üretildi, CI (Ubuntu) atlar. CI'da da istenirse goldenler Linux'ta yeniden üretilmeli.
 void main() {
   setUpAll(() async {
+    if (!Platform.isWindows) return; // goldenler Windows'ta üretildi; diğer sistemlerde testler atlanır
     Future<void> yukle(String aile, List<String> yollar) async {
       final l = FontLoader(aile);
       for (final y in yollar) {
