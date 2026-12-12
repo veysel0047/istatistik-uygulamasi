@@ -320,6 +320,12 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
 
 ### Aşama 9 — Son kontrol ve APK
 - `flutter analyze` (sıfır uyarı), tüm testler, sunucu testleri, `flutter build apk --release`, GitHub Actions ile "son" sürümünün güncellenmesi.
+- ✅ **Yerel kontrol (12.12.2026):**
+  - `flutter analyze` temiz. 461 uygulama testi ve 18 sunucu testi geçti.
+  - `flutter build apk --release` başarılı (65,8 MB).
+  - Release APK emülatörde (API 37) açıldı ve sekmeler gezildi; çökme yok. Cihaz entegrasyon testi geçti (100 bin satır: kayıt 375 ms, yükleme 105 ms).
+  - CI'da Python referans testleri `sunucu/.venv` olmadığı için atlanır, ekran görüntüsü testleri de yalnız Windows'ta çalışır. Geri kalan testler Linux'ta koşar.
+- ✅ **Yayın (12.12.2026):** `tasarim-yenileme` kullanıcı onayıyla `main`'e birleştirildi ve push edildi. Push, "APK derle" iş akışını tetikler ve "son" sürümünü günceller. `sunucu/` değiştiği için Render sunucusu da yeniden kurulur.
 
 ---
 
