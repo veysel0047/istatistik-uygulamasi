@@ -31,10 +31,20 @@ class _KabukState extends State<Kabuk> {
     (Icons.tune_outlined, Icons.tune, 'Ayarlar'),
   ];
 
+  late final AppLifecycleListener _yasam;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => Guncelleme.kontrolEt(context));
+    // Arka plandan dönüşte de sor: uygulama hiç kapatılmasa da güncelleme görülsün.
+    _yasam = AppLifecycleListener(onResume: () => Guncelleme.kontrolEt(context));
+  }
+
+  @override
+  void dispose() {
+    _yasam.dispose();
+    super.dispose();
   }
 
   @override
