@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../kabuk.dart';
 import 'akademi/akademi_ekrani.dart';
+import 'asistan/asistan_ekrani.dart';
 import 'dagilimlar/dagilimlar_ekrani.dart';
 import 'grafik_studyosu/grafik_studyosu.dart';
 import 'hesaplayicilar/hesaplayicilar_ekrani.dart';
+import 'kod_lab/kod_lab_ekrani.dart';
 import 'kutuphane/kutuphane_ekrani.dart';
 import 'rapor/rapor_merkezi.dart';
 import 'simulasyon/simulasyon_ekrani.dart';
@@ -102,6 +104,22 @@ final List<Modul> moduller = [
     ikon: Icons.description_outlined,
     renk: raporRengi,
     ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const RaporMerkezi())),
+  ),
+  Modul(
+    kimlik: 'asistan',
+    ad: 'Akıllı İstatistik Asistanı',
+    aciklama: 'Birkaç soruyla araştırmana uygun yöntemi bul',
+    ikon: Icons.assistant_outlined,
+    renk: asistanRengi,
+    ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const AsistanEkrani())),
+  ),
+  Modul(
+    kimlik: 'kod_lab',
+    ad: 'R ve Python Kod Laboratuvarı',
+    aciklama: 'Seçtiğin analiz ve sütunlar için R, Python, SPSS kodu',
+    ikon: Icons.code,
+    renk: kodLabRengi,
+    ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const KodLabEkrani())),
   ),
 ];
 

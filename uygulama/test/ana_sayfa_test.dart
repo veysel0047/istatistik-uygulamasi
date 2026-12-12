@@ -110,7 +110,7 @@ void main() {
       'favoriler': '{"korelasyon":"Korelasyon"}',
       'son_kullanilanlar': '[{"ad":"t_tek","baslik":"Tek örneklem t-testi","zaman":"2026-01-01T10:00:00.000"}]',
     });
-    await ac(t, boyut: const Size(390, 1400)); // liste tembel kurulur; hepsi ekrana sığsın
+    await ac(t, boyut: const Size(390, 1800)); // liste tembel kurulur; hepsi ekrana sığsın
     expect(find.text('FAVORİ ARAÇLAR'), findsOneWidget);
     expect(find.widgetWithText(ActionChip, 'Korelasyon'), findsOneWidget);
     expect(find.text('SON KULLANILANLAR'), findsOneWidget);

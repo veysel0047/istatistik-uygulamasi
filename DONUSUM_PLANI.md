@@ -263,7 +263,14 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
    - Test: `test/rapor/apa_test.dart` (12 analizin metni yöntem sayfalarındaki doğrulanmış APA örnekleriyle aynı istatistikleri verir, sayı biçimleri, tablo genişliği), `test/rapor/rapor_merkezi_test.dart` (geçmişte saklama, tablo numaraları, PDF üretimi ve yazı tipinin rapordaki her karakteri içermesi, 360 dp ekran, kopyalama, boş durum).
    - **Bilinen sınır:** Inter'in italik kesimi paketlenmediğinden PDF'te istatistik simgeleri ve tablo başlığı italik değil (önizlemede tablo başlığı italik). PDF kaydetme tarayıcıda denenmedi (indirme izni gerektirir); üretimi testte doğrulandı.
    - Kapsam dışı: Word (.docx) çıktısı, şekillerin rapora eklenmesi, kaynakça bölümü.
-8. **Akıllı Asistan** (K2'ye göre) ve **Kod Laboratuvarı** (K3'e göre).
+8. **Akıllı Asistan** (K2'ye göre) ve **Kod Laboratuvarı** (K3'e göre). ✅ (12.12.2026)
+   - `cekirdek/asistan/yontem_secici.dart`: kurala dayalı karar ağacı (amaç → ölçek → grup sayısı → tasarım → normallik). Öneride neden, varsayımlar, varsayım sağlanmazsa alternatif, ilgili analiz, kod şablonu ve Akademi dersi. "Bilmiyorum" cevabı parametrik testi önerir ama önce normallik kontrolünü söyler; sıralama ölçeğinde parametrik olmayan test. Cihazda çalışır, veri göndermez.
+   - Uygulamada olmayan yöntemler (Mann-Whitney, Wilcoxon, Kruskal-Wallis, frekans tablosu, lojistik regresyon) açıkça "henüz yok" diye belirtilir ve Kod Laboratuvarı'na yönlendirilir; "Analizi aç" düğmesi yalnız uygulamada olan analizde görünür. Tekrarlı ölçümler ANOVA / Friedman yalnız not olarak.
+   - `cekirdek/kod/kod_uretici.dart`: 19 şablon için R, Python (pandas/scipy/statsmodels) ve SPSS sözdizimi; sütun adları dile göre tırnaklanır (boşluk, Türkçe harf, tırnak). SPSS'te bağımsız grup testleri için `VARSTOCASES` ile uzun biçim. `csvYaz`: kodların okuduğu `veri.csv`.
+   - `moduller/kod_lab/`: şablon listesi, sütun seçimi (veri yoksa adlar elle), dil seçimi, kopyalama, "Veriyi veri.csv olarak kaydet" (yalnız kullanıcının seçtiği yere). Asistan önerisinden doğrudan koda geçilir.
+   - Test: `test/asistan_test.dart` (bütün cevap yolları geçerli bir öneriyle biter ve her bağlantı çözülür, tipik senaryolar, 360 dp akış), `test/kod_lab_test.dart` (her şablon her dilde, CSV gidiş-dönüş, **üretilen 19 Python kodu sunucu ortamında çalıştırılır; 8 analizde istatistik uygulamanın sonucuyla aynı**, 360 dp ekran).
+   - **Doğrulanmadı:** R ve SPSS kodları bu makinede çalıştırılamadı (R ve SPSS kurulu değil); sözdizimi yöntem sayfalarındaki örneklerle aynı kalıpta. Kurala dayalı öneriler ders kitabı kurallarıdır, araştırmacının yargısının yerini tutmaz.
+   - Kapsam dışı: LLM sohbeti (K2), kod çalıştırma (K3), tekrarlı ölçümler ve Friedman şablonu.
 9. **Makine Öğrenmesi** — lojistik regresyon, k-ortalamalar, karar ağacı, PCA (sunucuda scikit-learn; kullanıcı onayıyla).
 - **Test:** her modül için hesaplama testleri + widget testleri.
 
