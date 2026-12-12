@@ -113,7 +113,7 @@ final List<KodSablonu> kodSablonlari = [
       py: (p) => 'for s in [${p.ql('sutunlar')}]:\n'
           '    x = veri[s].dropna()\n'
           '    print(s, "n =", len(x), "ortalama =", x.mean(), "medyan =", x.median(), "ss =", x.std(),\n'
-          '          "min =", x.min(), "maks =", x.max(), "çarpıklık =", stats.skew(x), "basıklık =", stats.kurtosis(x))',
+          '          "min =", x.min(), "maks =", x.max(), "çarpıklık =", stats.skew(x, bias=False), "basıklık =", stats.kurtosis(x, bias=False))',
       spss: (p) => 'DESCRIPTIVES VARIABLES=${p.vl('sutunlar')}\n  /STATISTICS=MEAN STDDEV MIN MAX SKEWNESS KURTOSIS.\n'
           'EXAMINE VARIABLES=${p.vl('sutunlar')}\n  /PLOT NONE\n  /STATISTICS DESCRIPTIVES.'),
   KodSablonu('frekans', 'Frekans ve yüzde tablosu', 'Betimsel', [_s],

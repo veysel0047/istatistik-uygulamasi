@@ -21,8 +21,8 @@ class SonucEkrani extends StatelessWidget {
     'q1': '1. çeyrek (Q1)',
     'q3': '3. çeyrek (Q3)',
     'maks': 'Maks',
-    'carpiklik': 'Çarpıklık',
-    'basiklik': 'Basıklık',
+    'carpiklik': 'Çarpıklık (G1)',
+    'basiklik': 'Basıklık (G2)',
     'sd': 'Serbestlik derecesi',
     'p': 'p değeri',
     'r2': 'R²',
@@ -34,6 +34,14 @@ class SonucEkrani extends StatelessWidget {
     'ortalama2': '2. grup ortalaması',
     'yontem': 'Yöntem',
     'egim': 'Eğim',
+    'cohen_d': 'Cohen d',
+    'cohen_dz': 'Cohen dz',
+    'eta_kare': 'η²',
+    'sd1': 'sd (gruplar arası)',
+    'sd2': 'sd (gruplar içi)',
+    'duzeltme': 'Düzeltme',
+    'en_kucuk_beklenen': 'En küçük beklenen frekans',
+    'guven': 'Güven düzeyi',
     'kesisim': 'Kesişim',
   };
 
@@ -64,8 +72,21 @@ class SonucEkrani extends StatelessWidget {
       ));
     }
 
+    if (sonuc['uyari'] case final String uyari) {
+      final cs = Theme.of(context).colorScheme;
+      govde.add(Card(
+        color: cs.errorContainer,
+        child: ListTile(
+          leading: Icon(Icons.warning_amber_rounded, color: cs.onErrorContainer),
+          title: Text(uyari, style: TextStyle(color: cs.onErrorContainer)),
+        ),
+      ));
+    }
+
     // Tek değerler
-    final tekler = sonuc.entries.where((e) => e.value is num || e.value is String).where((e) => e.key != 'yorum' && e.key != 'grafik');
+    final tekler = sonuc.entries
+        .where((e) => e.value is num || e.value is String)
+        .where((e) => !const {'yorum', 'grafik', 'uyari', 'guven'}.contains(e.key));
     if (tekler.isNotEmpty) {
       govde.add(Card(
         child: Column(children: [
@@ -96,9 +117,16 @@ class SonucEkrani extends StatelessWidget {
     // Regresyon katsayıları
     if (sonuc['katsayilar'] is List) {
       govde.add(_Tablo(baslik: 'Katsayılar', satirlar: [
-        ['Değişken', 'Katsayı', 'Std. hata', 't', 'p'],
+        ['Değişken', 'Katsayı', 'Std. hata', 't', 'p', '%${bicim(100 * ((sonuc['guven'] ?? .95) as num))} GA'],
         for (final k in (sonuc['katsayilar'] as List).cast<Map<String, dynamic>>())
-          [k['degisken'] == 'const' ? 'Sabit' : k['degisken'].toString(), bicim(k['katsayi']), bicim(k['std_hata']), bicim(k['t']), bicim(k['p'])],
+          [
+            k['degisken'] == 'const' ? 'Sabit' : k['degisken'].toString(),
+            bicim(k['katsayi']),
+            bicim(k['std_hata']),
+            bicim(k['t']),
+            bicim(k['p']),
+            '[${bicim(k['alt_ga'])}, ${bicim(k['ust_ga'])}]',
+          ],
       ]));
     }
 

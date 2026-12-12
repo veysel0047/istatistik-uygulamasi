@@ -31,7 +31,7 @@ void main() {
   });
 
   const cihazlar = {'telefon': Size(360, 800), 'katlanabilir': Size(673, 841), 'tablet': Size(1280, 800)};
-  const ekranAdlari = ['sekme:anaSayfa', 'sekme:veri', 'sekme:analiz', 'sonuc:sacilim', 'ml:kortalamalar'];
+  const ekranAdlari = ['sekme:anaSayfa', 'sekme:veri', 'sekme:analiz', 'sonuc:sacilim', 'sonuc:regresyon', 'sonuc:ki_kare', 'ml:kortalamalar'];
 
   for (final ad in ekranAdlari) {
     for (final MapEntry(key: cihaz, value: boyut) in cihazlar.entries) {

@@ -210,7 +210,7 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
   - `assets/icerik/yontemler/*.json`: 12 yöntem. `test/icerik_test.dart` her dosyada zorunlu bölümleri, LaTeX'in çözümlendiğini ve içerikteki sayıların uygulamanın hesabıyla tuttuğunu denetler; `test/icerik/python_kod_kontrol.py` Python kodlarını çalıştırır.
 - **Plandan fark:** 17 sekme yerine 7 sekmede toplandı (telefonda 17 sekme kullanılamaz); "Grafik" sekmesi yerine örnek hesap sonuç ekranında grafik gösterir. Rapor tercihleri Aşama 6'daki Rapor Merkezi'ne bırakıldı. JetBrains Mono paketlenmedi; kod sistem eş aralıklı yazı tipiyle gösterilir.
 - **Doğrulanması gereken:** kaynak künyelerinin hepsi "doğrulanmadı" işaretli (K4). R ve SPSS kodları gözden geçirildi ama çalıştırılmadı.
-- **İçerik yazılırken bulunan, Aşama 8'e kalan hesap eksikleri:**
+- **İçerik yazılırken bulunan hesap eksikleri (hepsi Aşama 8'de giderildi):**
   - Sabit sütunla korelasyon, saçılım ve regresyonda açık hata yerine NaN/null ("p = nan") çıkıyor.
   - Welch t-testi serbestlik derecesini, ANOVA serbestlik derecelerini ve etki büyüklüğünü döndürmüyor (APA raporu yazmak için gerekli).
   - Regresyon α almıyor, yorum üretmiyor; katsayı güven aralığı yok.
@@ -303,6 +303,20 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
 ### Aşama 8 — İstatistiksel doğruluk kontrolü
 - Tüm yöntemler için scipy/statsmodels referans değerleri üretilir, Dart sonuçları karşılaştırılır.
 - Bilinen ders kitabı örnekleriyle elle doğrulama; sınır durumları (n=2, sabit sütun, eksik değer, çok küçük p).
+- ✅ **Yapıldı (12.12.2026):**
+  - **Referans karşılaştırması:** `test/hesap/referans_uret.py` sunucudaki scipy/statsmodels koduyla 69 durum üretir (önce 44). 12 analizin her sayısı göreli 1e-8 ile, her hata mesajı birebir karşılaştırılır.
+  - **Eklenen sınır durumları:** n = 2 (t-testleri, tanımlayıcı), sabit sütun (t-testleri, ANOVA, korelasyon, regresyon, saçılım), doğrusal bağımlı bağımsız değişkenler, n = 5001 Shapiro-Wilk, çok küçük p (korelasyonda 3e-113, ANOVA'da 8e-79, ki-karede 1e-71; Spearman r = 1'de p = 0).
+  - **Ders kitabı örnekleri** (`test/hesap/ders_kitabi_test.dart`, yayımlanmış R çıktılarıyla): Student uyku verisi (eşleştirilmiş ve Welch t), mtcars (korelasyon, lm katsayıları ve güven aralıkları, Shapiro-Wilk, SPSS çarpıklık/basıklık), PlantGrowth ANOVA, Agresti cinsiyet × parti ki-karesi. 7 testin hepsi tuttu.
+  - **Giderilen eksikler** (Dart ve sunucuda birlikte):
+    - Sabit sütunda "p = nan" yerine anlaşılır hata ("… sütunundaki değerlerin hepsi aynı; korelasyon hesaplanamaz").
+    - Welch t-testi serbestlik derecesini ve Cohen d'yi (havuzlanmış SS) veriyor. Tek örneklemde Cohen d, eşleştirilmişte dz var.
+    - ANOVA: sd (gruplar arası / içi) ve η².
+    - Regresyon: α seçimi, katsayı güven aralıkları (sonuç tablosunda "%95 GA" sütunu), yorum.
+    - Ki-kare: Yates düzeltmesinin uygulandığı yazıyor. En küçük beklenen frekans gösteriliyor. Cochran kuralı (gözelerin %20'sinden fazlasında beklenen < 5 ya da biri < 1) bozulunca uyarı kartı çıkıyor.
+    - Çarpıklık ve basıklık artık SPSS/Excel'deki düzeltilmiş G1 / G2 (n < 3 / n < 4'te boş). Etiketler, içerik, R/Python kodu ve Kod Lab şablonu buna göre güncellendi.
+    - Shapiro-Wilk n > 5000'de uyarı veriyor.
+  - Sonuç ekranı uyarıları ayrı kartta gösteriyor. Regresyon ve ki-kare sonuç ekranları erişilebilirlik, boyut ve ekran görüntüsü testlerine eklendi.
+  - **Bilinen sınırlar:** ders kitabı değerleri R belgelerinden ve Agresti'den alındı; künyeleri K4 gereği kullanıcı doğrulamalı. Ki-kare için Fisher kesin testi ve ANOVA için çoklu karşılaştırma (Tukey) yok; uyarı ve rapor metni bunları öneriyor.
 
 ### Aşama 9 — Son kontrol ve APK
 - `flutter analyze` (sıfır uyarı), tüm testler, sunucu testleri, `flutter build apk --release`, GitHub Actions ile "son" sürümünün güncellenmesi.

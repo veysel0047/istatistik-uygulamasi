@@ -7,6 +7,7 @@ library;
 import 'dart:math' as math;
 
 import 'dagilimlar.dart';
+import 'olasilik.dart' show TDagilimi;
 
 /// Kullanıcıya gösterilecek, anlaşılır hata.
 class AnalizHatasi implements Exception {
@@ -89,6 +90,7 @@ const List<Map<String, dynamic>> yerelKatalog = [
     'parametreler': [
       {'ad': 'y', 'tur': 'sutun', 'baslik': 'Bağımlı (Y)'},
       {'ad': 'x', 'tur': 'sutunlar', 'baslik': 'Bağımsız (X)'},
+      _alfa,
     ],
   },
   {
@@ -119,7 +121,7 @@ Map<String, dynamic> hesapla(String ad, Veri veri, Map<String, dynamic> p) {
     'anova' => _anova(veri, liste('sutunlar'), a),
     'ki_kare' => _kiKare(veri, p['sutun1'] as String, p['sutun2'] as String, a),
     'korelasyon' => _korelasyon(veri, p['x'] as String, p['y'] as String, (p['yontem'] ?? 'pearson') as String, a),
-    'regresyon' => _regresyon(veri, p['y'] as String, liste('x')),
+    'regresyon' => _regresyon(veri, p['y'] as String, liste('x'), a),
     'histogram' => _histogram(veri, p['sutun'] as String, ((p['kutu_sayisi'] ?? 10) as num).toInt()),
     'kutu' => _kutu(veri, liste('sutunlar')),
     'sacilim' => _sacilim(veri, p['x'] as String, p['y'] as String),
@@ -182,6 +184,12 @@ String _yorum(double p, double alfa) {
   return p < alfa
       ? '$pMetin (α = $alfa): fark/ilişki istatistiksel olarak anlamlı.'
       : '$pMetin (α = $alfa): istatistiksel olarak anlamlı değil.';
+}
+
+bool _sabitMi(List<double> x) => x.every((v) => v == x.first);
+
+void _sabitDegil(List<double> x, String sutun, String ne) {
+  if (_sabitMi(x)) throw AnalizHatasi("'$sutun' sütunundaki değerlerin hepsi aynı; $ne hesaplanamaz");
 }
 
 double _toplam(Iterable<double> x) => x.fold(0.0, (a, b) => a + b);
@@ -261,8 +269,11 @@ Map<String, dynamic> _ozet(String s, List<double> x) {
     'q1': _f(yuzdelik(sirali, 25)),
     'q3': _f(yuzdelik(sirali, 75)),
     'maks': _f(sirali.last),
-    'carpiklik': _f(sabit ? double.nan : moment(3) / math.pow(m2, 1.5)),
-    'basiklik': _f(sabit ? double.nan : moment(4) / (m2 * m2) - 3),
+    // SPSS ve Excel'in örneklem düzeltmeli G1 / G2'si (n < 3 / n < 4 için tanımsız)
+    'carpiklik': n < 3 ? null : _f(sabit ? double.nan : moment(3) / math.pow(m2, 1.5) * math.sqrt(n * (n - 1.0)) / (n - 2)),
+    'basiklik': n < 4
+        ? null
+        : _f(sabit ? double.nan : ((n + 1) * (moment(4) / (m2 * m2) - 3) + 6) * (n - 1) / ((n - 2) * (n - 3))),
   };
 }
 
@@ -275,7 +286,11 @@ Map<String, dynamic> _normallik(Veri veri, String sutun, double alfa) {
   return {
     'W': _f(w),
     'p': _f(p),
+    'n': x.length,
     'yorum': p < alfa ? 'Normal dağılmıyor (p < $alfa).' : 'Normal dağılım varsayımı reddedilmedi.',
+    if (x.length > 5000)
+      'uyari': 'n > 5000: Shapiro-Wilk p değeri bu büyüklükte yaklaşıktır ve çok küçük sapmalar '
+          'bile anlamlı çıkar; Q-Q grafiği ve çarpıklık/basıklıkla birlikte değerlendir.',
   };
 }
 
@@ -345,32 +360,64 @@ Map<String, dynamic> _tTekHesap(List<double> x, double mu) {
 
 Map<String, dynamic> _tTek(Veri veri, String sutun, double mu, double alfa) {
   final x = _sayisal(veri, sutun);
+  _sabitDegil(x, sutun, 't-testi');
   final r = _tTekHesap(x, mu);
   final p = r['p'] as double;
-  return {'t': _f(r['t'] as double), 'sd': x.length - 1, 'p': _f(p), 'ortalama': _f(r['ortalama'] as double), 'yorum': _yorum(p, alfa)};
+  return {
+    't': _f(r['t'] as double),
+    'sd': x.length - 1,
+    'p': _f(p),
+    'ortalama': _f(r['ortalama'] as double),
+    'cohen_d': _f((_ort(x) - mu) / math.sqrt(_varyans(x))),
+    'yorum': _yorum(p, alfa),
+  };
 }
 
 Map<String, dynamic> _tBagimsiz(Veri veri, String sutun1, String sutun2, double alfa) {
   final a = _sayisal(veri, sutun1), b = _sayisal(veri, sutun2);
+  if (_sabitMi(a) && _sabitMi(b)) {
+    throw const AnalizHatasi('İki gruptaki değerlerin hepsi aynı (varyans 0); t-testi hesaplanamaz');
+  }
   final va = _varyans(a) / a.length, vb = _varyans(b) / b.length;
   final t = (_ort(a) - _ort(b)) / math.sqrt(va + vb);
   // Welch–Satterthwaite serbestlik derecesi
   final sd = (va + vb) * (va + vb) / (va * va / (a.length - 1) + vb * vb / (b.length - 1));
   final p = tIkiYonlu(t, sd);
-  return {'t': _f(t), 'p': _f(p), 'ortalama1': _f(_ort(a)), 'ortalama2': _f(_ort(b)), 'yorum': _yorum(p, alfa)};
+  final na = a.length, nb = b.length;
+  final sp = math.sqrt(((na - 1) * _varyans(a) + (nb - 1) * _varyans(b)) / (na + nb - 2));
+  return {
+    't': _f(t),
+    'sd': _f(sd),
+    'p': _f(p),
+    'ortalama1': _f(_ort(a)),
+    'ortalama2': _f(_ort(b)),
+    'cohen_d': _f((_ort(a) - _ort(b)) / sp),
+    'yorum': _yorum(p, alfa),
+  };
 }
 
 Map<String, dynamic> _tEslestirilmis(Veri veri, String sutun1, String sutun2, double alfa) {
   final df = _cerceve(veri, [sutun1, sutun2], enAz: 2, yetersiz: 'En az 2 eksiksiz eşleştirilmiş satır gerekli');
   final d = [for (final s in df) (s[0] as double) - (s[1] as double)];
+  if (_sabitMi(d)) throw const AnalizHatasi('Bütün farklar aynı (farkların varyansı 0); t-testi hesaplanamaz');
   final r = _tTekHesap(d, 0);
   final p = r['p'] as double;
-  return {'t': _f(r['t'] as double), 'sd': d.length - 1, 'p': _f(p), 'ortalama_fark': _f(_ort(d)), 'yorum': _yorum(p, alfa)};
+  return {
+    't': _f(r['t'] as double),
+    'sd': d.length - 1,
+    'p': _f(p),
+    'ortalama_fark': _f(_ort(d)),
+    'cohen_dz': _f(_ort(d) / math.sqrt(_varyans(d))),
+    'yorum': _yorum(p, alfa),
+  };
 }
 
 Map<String, dynamic> _anova(Veri veri, List<String> sutunlar, double alfa) {
   if (sutunlar.length < 2) throw const AnalizHatasi('ANOVA için en az 2 grup seçmelisin');
   final gruplar = [for (final s in sutunlar) _sayisal(veri, s)];
+  if (gruplar.every(_sabitMi)) {
+    throw const AnalizHatasi('Grupların içinde hiç değişkenlik yok (her grupta değerler aynı); F hesaplanamaz');
+  }
   final hepsi = [for (final g in gruplar) ...g];
   final genel = _ort(hepsi);
   var arasi = 0.0, ici = 0.0;
@@ -384,7 +431,10 @@ Map<String, dynamic> _anova(Veri veri, List<String> sutunlar, double alfa) {
   final p = fUst(f, k - 1.0, n - k.toDouble());
   return {
     'F': _f(f),
+    'sd1': k - 1,
+    'sd2': n - k,
     'p': _f(p),
+    'eta_kare': _f(arasi / (arasi + ici)),
     'ortalamalar': {for (var i = 0; i < k; i++) sutunlar[i]: _f(_ort(gruplar[i]))},
     'yorum': _yorum(p, alfa),
   };
@@ -411,10 +461,12 @@ Map<String, dynamic> _kiKare(Veri veri, String sutun1, String sutun2, double alf
   final satirTop = [for (final r in tablo) r.fold(0, (x, y) => x + y)];
   final sutunTop = [for (var j = 0; j < sutunlar.length; j++) tablo.fold(0, (x, r) => x + r[j])];
   final sd = (satirlar.length - 1) * (sutunlar.length - 1);
-  var ki = 0.0;
+  var ki = 0.0, kucuk = 0, enKucuk = double.infinity;
   for (var i = 0; i < satirlar.length; i++) {
     for (var j = 0; j < sutunlar.length; j++) {
       final beklenen = satirTop[i] * sutunTop[j] / n;
+      if (beklenen < 5) kucuk++;
+      enKucuk = math.min(enKucuk, beklenen);
       var gozlenen = tablo[i][j].toDouble();
       if (sd == 1) {
         // Yates süreklilik düzeltmesi (scipy varsayılanı)
@@ -425,12 +477,19 @@ Map<String, dynamic> _kiKare(Veri veri, String sutun1, String sutun2, double alf
     }
   }
   final p = kiKareUst(ki, sd.toDouble());
+  final goze = satirlar.length * sutunlar.length;
   return {
     'ki_kare': _f(ki),
     'sd': sd,
     'p': _f(p),
+    'duzeltme': sd == 1 ? 'Yates (2×2)' : 'Yok',
+    'en_kucuk_beklenen': _f(enKucuk),
     'capraz_tablo': {'satirlar': satirlar, 'sutunlar': sutunlar, 'degerler': tablo},
     'yorum': _yorum(p, alfa),
+    // Cochran kuralı: beklenen frekansların en çok %20'si 5'ten küçük, hiçbiri 1'den küçük olmamalı.
+    if (kucuk > 0.2 * goze || enKucuk < 1)
+      'uyari': '$goze gözenin $kucuk tanesinde beklenen frekans 5\'ten küçük; χ² yaklaşımı güvenilir olmayabilir. '
+          'Kategorileri birleştirmeyi ya da 2×2 tabloda Fisher kesin testini düşün.',
   };
 }
 
@@ -439,6 +498,8 @@ Map<String, dynamic> _kiKare(Veri veri, String sutun1, String sutun2, double alf
 Map<String, dynamic> _korelasyon(Veri veri, String x, String y, String yontem, double alfa) {
   final df = _cerceve(veri, [x, y], enAz: 3, yetersiz: 'En az 3 eksiksiz satır gerekli');
   var a = _kolon(df, 0), b = _kolon(df, 1);
+  _sabitDegil(a, x, 'korelasyon');
+  _sabitDegil(b, y, 'korelasyon');
   final n = df.length;
   double r, p;
   if (yontem == 'spearman') {
@@ -487,11 +548,15 @@ List<List<double>> matrisTersi(List<List<double>> a) {
   return [for (final r in m) r.sublist(n)];
 }
 
-Map<String, dynamic> _regresyon(Veri veri, String y, List<String> x) {
+Map<String, dynamic> _regresyon(Veri veri, String y, List<String> x, double alfa) {
   final adlar = {y, ...x}.toList(); // sunucudaki sözlük gibi tekrarları atar
   final df = _cerceve(veri, adlar, enAz: x.length + 2, yetersiz: 'Bu kadar değişken için yeterli satır yok');
   final yi = adlar.indexOf(y);
   final xi = [for (final s in x) adlar.indexOf(s)];
+  _sabitDegil(_kolon(df, yi), y, 'regresyon');
+  for (var i = 0; i < x.length; i++) {
+    _sabitDegil(_kolon(df, xi[i]), x[i], 'regresyon');
+  }
   final n = df.length, k = x.length + 1;
   final X = [for (final s in df) [1.0, for (final i in xi) s[i] as double]];
   final Y = [for (final s in df) s[yi] as double];
@@ -507,6 +572,8 @@ Map<String, dynamic> _regresyon(Veri veri, String y, List<String> x) {
   final s2 = ssr / sdArtik;
   final r2 = 1 - ssr / sst;
   final f = ((sst - ssr) / (k - 1)) / s2;
+  final kritik = TDagilimi(sdArtik).ters(1 - alfa / 2);
+  final fp = fUst(f, k - 1.0, sdArtik);
   return {
     'katsayilar': [
       for (var i = 0; i < k; i++)
@@ -518,14 +585,18 @@ Map<String, dynamic> _regresyon(Veri veri, String y, List<String> x) {
             'std_hata': _f(se),
             't': _f(t),
             'p': _f(tIkiYonlu(t, sdArtik)),
+            'alt_ga': _f(beta[i] - kritik * se),
+            'ust_ga': _f(beta[i] + kritik * se),
           };
         }(),
     ],
     'r2': _f(r2),
     'duzeltilmis_r2': _f(1 - (n - 1) / sdArtik * (1 - r2)),
+    'guven': _f(1 - alfa),
     'F': _f(f),
-    'F_p': _f(fUst(f, k - 1.0, sdArtik)),
+    'F_p': _f(fp),
     'n': n,
+    'yorum': _yorum(fp, alfa),
   };
 }
 
@@ -583,6 +654,7 @@ Map<String, dynamic> _kutu(Veri veri, List<String> sutunlar) => {
 Map<String, dynamic> _sacilim(Veri veri, String x, String y) {
   final df = _cerceve(veri, [x, y], enAz: 2, yetersiz: 'En az 2 eksiksiz satır gerekli');
   final a = _kolon(df, 0), b = _kolon(df, 1);
+  if (_sabitMi(a)) throw AnalizHatasi("'$x' sütunundaki değerlerin hepsi aynı; regresyon doğrusu çizilemez");
   final ma = _ort(a), mb = _ort(b);
   var sab = 0.0, saa = 0.0;
   for (var i = 0; i < a.length; i++) {

@@ -60,6 +60,11 @@ Map<String, Widget Function()> ekranlar() => {
       'sonuc:tanimlayici': () =>
           SonucEkrani(baslik: 'Tanımlayıcı', sonuc: hesapla('tanimlayici', ornekVeri, {'sutunlar': ['boy', 'kilo']})),
       'sonuc:sacilim': () => SonucEkrani(baslik: 'Saçılım', sonuc: hesapla('sacilim', ornekVeri, {'x': 'boy', 'y': 'kilo'})),
+      'sonuc:regresyon': () =>
+          SonucEkrani(baslik: 'Regresyon', sonuc: hesapla('regresyon', ornekVeri, {'y': 'kilo', 'x': ['boy']})),
+      // 2×2, beklenen frekanslar 5'ten küçük: uyarı kartı da sınanır.
+      'sonuc:ki_kare': () =>
+          SonucEkrani(baslik: 'Ki-kare', sonuc: hesapla('ki_kare', ornekVeri, {'sutun1': 'grup', 'sutun2': 'grup'})),
     };
 
 Sekme? sekmesi(String ad) => ad.startsWith('sekme:') ? Sekme.values.byName(ad.substring(6)) : null;

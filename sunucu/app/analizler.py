@@ -82,6 +82,16 @@ def _f(x) -> float | None:
     return None if np.isnan(x) or np.isinf(x) else float(f"{x:.10g}")
 
 
+def _sabit_mi(x) -> bool:
+    x = np.asarray(x, dtype=float)
+    return bool(np.all(x == x[0]))
+
+
+def _sabit_degil(x, sutun: str, ne: str) -> None:
+    if _sabit_mi(x):
+        raise AnalizHatasi(f"'{sutun}' sütunundaki değerlerin hepsi aynı; {ne} hesaplanamaz")
+
+
 def _yorum(p: float, alfa: float = 0.05) -> str:
     p_metin = "p < 0.0001" if p < 0.0001 else f"p = {p:.4f}"
     if p < alfa:
@@ -113,8 +123,9 @@ def tanimlayici(veri, sutunlar: list[str]):
             "q1": _f(q1),
             "q3": _f(q3),
             "maks": _f(x.max()),
-            "carpiklik": _f(stats.skew(x)),
-            "basiklik": _f(stats.kurtosis(x)),
+            # SPSS ve Excel'in örneklem düzeltmeli G1 / G2'si (n < 3 / n < 4 için tanımsız)
+            "carpiklik": _f(stats.skew(x, bias=False)) if len(x) >= 3 else None,
+            "basiklik": _f(stats.kurtosis(x, bias=False)) if len(x) >= 4 else None,
         })
     return {"tablo": sonuc}
 
@@ -128,8 +139,12 @@ def normallik(veri, sutun: str):
     if len(x) < 3:
         raise AnalizHatasi("Shapiro-Wilk için en az 3 değer gerekli")
     w, p = stats.shapiro(x)
-    return {"W": _f(w), "p": _f(p),
-            "yorum": "Normal dağılmıyor (p < 0.05)." if p < 0.05 else "Normal dağılım varsayımı reddedilmedi."}
+    sonuc = {"W": _f(w), "p": _f(p), "n": int(len(x)),
+             "yorum": "Normal dağılmıyor (p < 0.05)." if p < 0.05 else "Normal dağılım varsayımı reddedilmedi."}
+    if len(x) > 5000:
+        sonuc["uyari"] = ("n > 5000: Shapiro-Wilk p değeri bu büyüklükte yaklaşıktır ve çok küçük sapmalar "
+                          "bile anlamlı çıkar; Q-Q grafiği ve çarpıklık/basıklıkla birlikte değerlendir.")
+    return sonuc
 
 
 @analiz("t_tek", "Tek örneklem t-testi",
@@ -137,8 +152,10 @@ def normallik(veri, sutun: str):
         [SUTUN, {"ad": "mu", "tur": "sayi", "baslik": "Karşılaştırma değeri (μ)"}])
 def t_tek(veri, sutun: str, mu: float):
     x = _sayisal(veri, sutun)
+    _sabit_degil(x, sutun, "t-testi")
     t, p = stats.ttest_1samp(x, float(mu))
-    return {"t": _f(t), "sd": len(x) - 1, "p": _f(p), "ortalama": _f(x.mean()), "yorum": _yorum(p)}
+    return {"t": _f(t), "sd": len(x) - 1, "p": _f(p), "ortalama": _f(x.mean()),
+            "cohen_d": _f((x.mean() - float(mu)) / x.std(ddof=1)), "yorum": _yorum(p)}
 
 
 @analiz("t_bagimsiz", "Bağımsız iki örneklem t-testi",
@@ -147,8 +164,14 @@ def t_tek(veri, sutun: str, mu: float):
          {"ad": "sutun2", "tur": "sutun", "baslik": "2. grup"}])
 def t_bagimsiz(veri, sutun1: str, sutun2: str):
     a, b = _sayisal(veri, sutun1), _sayisal(veri, sutun2)
-    t, p = stats.ttest_ind(a, b, equal_var=False)
-    return {"t": _f(t), "p": _f(p), "ortalama1": _f(a.mean()), "ortalama2": _f(b.mean()), "yorum": _yorum(p)}
+    if _sabit_mi(a) and _sabit_mi(b):
+        raise AnalizHatasi("İki gruptaki değerlerin hepsi aynı (varyans 0); t-testi hesaplanamaz")
+    sonuc = stats.ttest_ind(a, b, equal_var=False)
+    na, nb = len(a), len(b)
+    sp = np.sqrt(((na - 1) * a.var(ddof=1) + (nb - 1) * b.var(ddof=1)) / (na + nb - 2))
+    return {"t": _f(sonuc.statistic), "sd": _f(sonuc.df), "p": _f(sonuc.pvalue),
+            "ortalama1": _f(a.mean()), "ortalama2": _f(b.mean()),
+            "cohen_d": _f((a.mean() - b.mean()) / sp), "yorum": _yorum(sonuc.pvalue)}
 
 
 @analiz("t_eslestirilmis", "Eşleştirilmiş t-testi",
@@ -158,8 +181,12 @@ def t_bagimsiz(veri, sutun1: str, sutun2: str):
 def t_eslestirilmis(veri, sutun1: str, sutun2: str):
     df = _cerceve(veri, {"a": sutun1, "b": sutun2}, en_az=2,
                   yetersiz="En az 2 eksiksiz eşleştirilmiş satır gerekli")
+    fark = df["a"] - df["b"]
+    if _sabit_mi(fark):
+        raise AnalizHatasi("Bütün farklar aynı (farkların varyansı 0); t-testi hesaplanamaz")
     t, p = stats.ttest_rel(df["a"], df["b"])
-    return {"t": _f(t), "sd": len(df) - 1, "p": _f(p), "ortalama_fark": _f((df["a"] - df["b"]).mean()), "yorum": _yorum(p)}
+    return {"t": _f(t), "sd": len(df) - 1, "p": _f(p), "ortalama_fark": _f(fark.mean()),
+            "cohen_dz": _f(fark.mean() / fark.std(ddof=1)), "yorum": _yorum(p)}
 
 
 @analiz("anova", "Tek yönlü ANOVA",
@@ -169,8 +196,14 @@ def anova(veri, sutunlar: list[str]):
     if len(sutunlar) < 2:
         raise AnalizHatasi("ANOVA için en az 2 grup seçmelisin")
     gruplar = [_sayisal(veri, s) for s in sutunlar]
+    if all(_sabit_mi(g) for g in gruplar):
+        raise AnalizHatasi("Grupların içinde hiç değişkenlik yok (her grupta değerler aynı); F hesaplanamaz")
     f, p = stats.f_oneway(*gruplar)
-    return {"F": _f(f), "p": _f(p),
+    hepsi = np.concatenate(gruplar)
+    ss_arasi = sum(len(g) * (g.mean() - hepsi.mean()) ** 2 for g in gruplar)
+    ss_toplam = ((hepsi - hepsi.mean()) ** 2).sum()
+    return {"F": _f(f), "sd1": len(gruplar) - 1, "sd2": len(hepsi) - len(gruplar), "p": _f(p),
+            "eta_kare": _f(ss_arasi / ss_toplam),
             "ortalamalar": {s: _f(g.mean()) for s, g in zip(sutunlar, gruplar)}, "yorum": _yorum(p)}
 
 
@@ -184,11 +217,20 @@ def ki_kare(veri, sutun1: str, sutun2: str):
     tablo = pd.crosstab(df["a"].astype(str), df["b"].astype(str))
     if tablo.shape[0] < 2 or tablo.shape[1] < 2:
         raise AnalizHatasi("Her değişkende en az 2 farklı kategori olmalı")
-    chi2, p, sd, _ = stats.chi2_contingency(tablo)
-    return {"ki_kare": _f(chi2), "sd": int(sd), "p": _f(p),
-            "capraz_tablo": {"satirlar": list(tablo.index), "sutunlar": list(tablo.columns),
-                             "degerler": tablo.values.tolist()},
-            "yorum": _yorum(p)}
+    chi2, p, sd, beklenen = stats.chi2_contingency(tablo)
+    sonuc = {"ki_kare": _f(chi2), "sd": int(sd), "p": _f(p),
+             "duzeltme": "Yates (2×2)" if sd == 1 else "Yok",
+             "en_kucuk_beklenen": _f(beklenen.min()),
+             "capraz_tablo": {"satirlar": list(tablo.index), "sutunlar": list(tablo.columns),
+                              "degerler": tablo.values.tolist()},
+             "yorum": _yorum(p)}
+    # Cochran kuralı: beklenen frekansların en çok %20'si 5'ten küçük, hiçbiri 1'den küçük olmamalı
+    kucuk, goze = int((beklenen < 5).sum()), beklenen.size
+    if kucuk > 0.2 * goze or (beklenen < 1).any():
+        sonuc["uyari"] = (f"{goze} gözenin {kucuk} tanesinde beklenen frekans 5'ten küçük; "
+                          "χ² yaklaşımı güvenilir olmayabilir. "
+                          "Kategorileri birleştirmeyi ya da 2×2 tabloda Fisher kesin testini düşün.")
+    return sonuc
 
 
 # ---------- korelasyon / regresyon ----------
@@ -199,6 +241,8 @@ def ki_kare(veri, sutun1: str, sutun2: str):
          {"ad": "yontem", "tur": "secim", "baslik": "Yöntem", "secenekler": ["pearson", "spearman"]}])
 def korelasyon(veri, x: str, y: str, yontem: str = "pearson"):
     df = _cerceve(veri, {"x": x, "y": y}, en_az=3, yetersiz="En az 3 eksiksiz satır gerekli")
+    _sabit_degil(df["x"], x, "korelasyon")
+    _sabit_degil(df["y"], y, "korelasyon")
     r, p = (stats.spearmanr if yontem == "spearman" else stats.pearsonr)(df["x"], df["y"])
     return {"r": _f(r), "p": _f(p), "n": len(df), "yontem": yontem, "yorum": _yorum(p)}
 
@@ -206,16 +250,27 @@ def korelasyon(veri, x: str, y: str, yontem: str = "pearson"):
 @analiz("regresyon", "Doğrusal regresyon",
         "Bir bağımlı değişkeni bir veya daha fazla bağımsız değişkenle açıklar (EKK).",
         [{"ad": "y", "tur": "sutun", "baslik": "Bağımlı (Y)"},
-         {"ad": "x", "tur": "sutunlar", "baslik": "Bağımsız (X)"}])
-def regresyon(veri, y: str, x: list[str]):
+         {"ad": "x", "tur": "sutunlar", "baslik": "Bağımsız (X)"},
+         {"ad": "alfa", "tur": "alfa", "baslik": "Anlamlılık düzeyi (α)"}])
+def regresyon(veri, y: str, x: list[str], alfa: float = 0.05):
     df = _cerceve(veri, {k: k for k in [y, *x]}, en_az=len(x) + 2,
                   yetersiz="Bu kadar değişken için yeterli satır yok")
-    model = sm.OLS(df[y], sm.add_constant(df[x])).fit()
+    _sabit_degil(df[y], y, "regresyon")
+    for k in x:
+        _sabit_degil(df[k], k, "regresyon")
+    X = sm.add_constant(df[x], has_constant="add")
+    if np.linalg.matrix_rank(X.to_numpy()) < X.shape[1]:
+        raise AnalizHatasi("Bağımsız değişkenler birbirinin doğrusal birleşimi; birini çıkar")
+    model = sm.OLS(df[y], X).fit()
+    ga = model.conf_int(alpha=alfa)
     return {
         "katsayilar": [{"degisken": k, "katsayi": _f(model.params[k]), "std_hata": _f(model.bse[k]),
-                        "t": _f(model.tvalues[k]), "p": _f(model.pvalues[k])} for k in model.params.index],
+                        "t": _f(model.tvalues[k]), "p": _f(model.pvalues[k]),
+                        "alt_ga": _f(ga.loc[k, 0]), "ust_ga": _f(ga.loc[k, 1])} for k in model.params.index],
+        "guven": _f(1 - alfa),
         "r2": _f(model.rsquared), "duzeltilmis_r2": _f(model.rsquared_adj),
         "F": _f(model.fvalue), "F_p": _f(model.f_pvalue), "n": int(model.nobs),
+        "yorum": _yorum(model.f_pvalue, alfa),
     }
 
 
@@ -249,6 +304,8 @@ def kutu(veri, sutunlar: list[str]):
         [{"ad": "x", "tur": "sutun", "baslik": "X"}, {"ad": "y", "tur": "sutun", "baslik": "Y"}])
 def sacilim(veri, x: str, y: str):
     df = _cerceve(veri, {"x": x, "y": y}, en_az=2, yetersiz="En az 2 eksiksiz satır gerekli")
+    if _sabit_mi(df["x"]):
+        raise AnalizHatasi(f"'{x}' sütunundaki değerlerin hepsi aynı; regresyon doğrusu çizilemez")
     egim, kesisim = np.polyfit(df["x"], df["y"], 1)
     return {"grafik": "sacilim", "noktalar": df[["x", "y"]].round(6).values.tolist(),
             "egim": _f(egim), "kesisim": _f(kesisim)}

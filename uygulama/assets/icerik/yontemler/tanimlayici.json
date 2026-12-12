@@ -20,8 +20,8 @@
     {"ad": "Varyans ve standart sapma", "tex": "s^2 = \\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}{n-1}, \\quad s = \\sqrt{s^2}", "aciklama": "Örneklem varyansıdır; payda n − 1'dir."},
     {"ad": "Yüzdelik (doğrusal ara değerleme)", "tex": "h = (n-1)p + 1, \\quad Q_p = x_{(\\lfloor h \\rfloor)} + (h - \\lfloor h \\rfloor)\\left(x_{(\\lfloor h \\rfloor + 1)} - x_{(\\lfloor h \\rfloor)}\\right)", "aciklama": "x₍ᵢ₎ küçükten büyüğe sıralı i. değerdir. Medyan p = 0,50, Q1 p = 0,25, Q3 p = 0,75 ile bulunur. Bu, R'nin varsayılanı (type 7) ve numpy'nin \"linear\" yöntemidir."},
     {"ad": "Merkezî momentler", "tex": "m_k = \\frac{1}{n}\\sum_{i=1}^{n}(x_i - \\bar{x})^k"},
-    {"ad": "Çarpıklık", "tex": "g_1 = \\frac{m_3}{m_2^{3/2}}", "aciklama": "0 simetrik; pozitif değer sağa (uzun kuyruk büyük değerlerde), negatif değer sola çarpıklık demektir."},
-    {"ad": "Basıklık (fazlalık)", "tex": "g_2 = \\frac{m_4}{m_2^{2}} - 3", "aciklama": "Normal dağılım için 0'dır. Pozitif değer kalın kuyruk ve sivri tepe, negatif değer ince kuyruk ve basık tepe demektir."}
+    {"ad": "Çarpıklık (SPSS ve Excel'deki G₁)", "tex": "G_1 = \\frac{m_3}{m_2^{3/2}} \\cdot \\frac{\\sqrt{n(n-1)}}{n-2}", "aciklama": "n ≥ 3 gerekir. 0 simetrik; pozitif değer sağa (uzun kuyruk büyük değerlerde), negatif değer sola çarpıklık demektir."},
+    {"ad": "Basıklık (fazlalık, SPSS ve Excel'deki G₂)", "tex": "G_2 = \\frac{(n-1)\\left[(n+1)\\left(\\frac{m_4}{m_2^{2}} - 3\\right) + 6\\right]}{(n-2)(n-3)}", "aciklama": "n ≥ 4 gerekir. Normal dağılım için 0'dır. Pozitif değer kalın kuyruk ve sivri tepe, negatif değer ince kuyruk ve basık tepe demektir."}
   ],
   "ornek": {
     "aciklama": "Bir öğretmen, 10 öğrencinin bir günde ödeve ayırdığı süreyi (dakika) özetlemek istiyor.",
@@ -32,8 +32,8 @@
       {"metin": "Değerleri sırala: 25, 30, 30, 30, 35, 35, 40, 45, 50, 90. Medyan 5. ve 6. değerlerin ortasıdır:", "tex": "\\tilde{x} = (35 + 35) / 2 = 35"},
       {"metin": "Ortalamadan sapmaların kareleri toplamı 3190'dır. Varyans ve standart sapma:", "tex": "s^2 = 3190 / 9 \\approx 354{,}44, \\quad s \\approx 18{,}83"},
       {"metin": "Q1 için h = 9 · 0,25 + 1 = 3,25: 3. ve 4. sıralı değerler 30 ile 30 olduğundan Q1 = 30. Q3 için h = 9 · 0,75 + 1 = 7,75:", "tex": "Q_3 = 40 + 0{,}75 \\cdot (45 - 40) = 43{,}75"},
-      {"metin": "En küçük değer 25, en büyük değer 90. Merkezî momentler m₂ = 319, m₃ = 10992, m₄ = 588367. Çarpıklık:", "tex": "g_1 = 10992 / 319^{3/2} \\approx 1{,}93"},
-      {"metin": "Basıklık:", "tex": "g_2 = 588367 / 319^2 - 3 \\approx 2{,}78"}
+      {"metin": "En küçük değer 25, en büyük değer 90. Merkezî momentler m₂ = 319, m₃ = 10992, m₄ = 588367. Önce düzeltilmemiş g₁ = 10992 / 319^{3/2} ≈ 1,93 ve g₂ = 588367 / 319² − 3 ≈ 2,78; n = 10 ile düzeltilmiş çarpıklık:", "tex": "G_1 = 1{,}93 \\cdot \\frac{\\sqrt{10 \\cdot 9}}{8} \\approx 2{,}29"},
+      {"metin": "Düzeltilmiş basıklık:", "tex": "G_2 = \\frac{9\\,(11 \\cdot 2{,}78 + 6)}{8 \\cdot 7} \\approx 5{,}88"}
     ],
     "beklenen": {
       "tablo.0.n": 10,
@@ -45,29 +45,29 @@
       "tablo.0.q1": 30,
       "tablo.0.q3": 43.75,
       "tablo.0.maks": 90,
-      "tablo.0.carpiklik": 1.9293,
-      "tablo.0.basiklik": 2.7819
+      "tablo.0.carpiklik": 2.2878,
+      "tablo.0.basiklik": 5.8822
     }
   },
   "yorum": [
     "Ortalama ile medyan birbirine yakınsa dağılım yaklaşık simetriktir. Ortalama medyandan belirgin biçimde büyükse dağılım sağa, küçükse sola çarpıktır.",
     "Standart sapma, değerlerin ortalamadan tipik uzaklığıdır ve verinin birimiyle (burada dakika) yorumlanır. ÇAA = Q3 − Q1, ortadaki %50'lik dilimin genişliğidir ve aykırı değerlerden etkilenmez.",
     "Çarpıklık ve basıklık için kaba kural: mutlak değeri 1'in altındaysa dağılım normale yakındır; 2'yi aşarsa normallikten belirgin sapma vardır. Kesin karar için Shapiro-Wilk testine ve grafiklere bak.",
-    "Örnekte ortalama 41 dakika, medyan 35 dakika; tek bir öğrencinin 90 dakikası ortalamayı yukarı çekmiş ve çarpıklığı 1,93'e çıkarmış. Bu veride tipik değeri medyan (35) ve çeyrekler (Q1 = 30, Q3 = 43,75; ÇAA = 13,75) daha iyi anlatır."
+    "Örnekte ortalama 41 dakika, medyan 35 dakika; tek bir öğrencinin 90 dakikası ortalamayı yukarı çekmiş ve çarpıklığı 2,29'a çıkarmış. Bu veride tipik değeri medyan (35) ve çeyrekler (Q1 = 30, Q3 = 43,75; ÇAA = 13,75) daha iyi anlatır."
   ],
-  "apa": "Öğrencilerin günlük ödev süresi ortalama 41,00 dakikadır (SS = 18,83, n = 10); dağılım sağa çarpık olduğundan (çarpıklık = 1,93) medyan (Mdn = 35,00, Q1 = 30,00, Q3 = 43,75) tipik değeri daha iyi yansıtmaktadır.",
+  "apa": "Öğrencilerin günlük ödev süresi ortalama 41,00 dakikadır (SS = 18,83, n = 10); dağılım sağa çarpık olduğundan (çarpıklık = 2,29) medyan (Mdn = 35,00, Q1 = 30,00, Q3 = 43,75) tipik değeri daha iyi yansıtmaktadır.",
   "kod": {
-    "r": "sure <- c(25, 30, 35, 40, 30, 45, 50, 35, 30, 90)\nmean(sure); median(sure); sd(sure); var(sure)\nrange(sure)\nquantile(sure, c(0.25, 0.75))  # type = 7 (varsayılan), uygulamayla aynı\nm <- function(k) mean((sure - mean(sure))^k)\nm(3) / m(2)^1.5    # çarpıklık (g1)\nm(4) / m(2)^2 - 3  # basıklık (g2)",
-    "python": "import pandas as pd\nfrom scipy import stats\n\nsure = pd.Series([25, 30, 35, 40, 30, 45, 50, 35, 30, 90])\nprint(sure.describe())  # n, ortalama, std (n-1), min, Q1, medyan, Q3, maks\nprint(\"varyans:\", sure.var())\n# scipy varsayılanları (bias=True) uygulamayla aynı; pandas .skew()/.kurt() düzeltilmiş sürümü verir\nprint(\"çarpıklık:\", stats.skew(sure), \"basıklık:\", stats.kurtosis(sure))",
+    "r": "sure <- c(25, 30, 35, 40, 30, 45, 50, 35, 30, 90)\nmean(sure); median(sure); sd(sure); var(sure)\nrange(sure)\nquantile(sure, c(0.25, 0.75))  # type = 7 (varsayılan), uygulamayla aynı\nm <- function(k) mean((sure - mean(sure))^k)\nn <- length(sure)\ng1 <- m(3) / m(2)^1.5; g2 <- m(4) / m(2)^2 - 3\ng1 * sqrt(n * (n - 1)) / (n - 2)                       # çarpıklık G1 (SPSS)\n((n + 1) * g2 + 6) * (n - 1) / ((n - 2) * (n - 3))     # basıklık G2 (SPSS)",
+    "python": "import pandas as pd\nfrom scipy import stats\n\nsure = pd.Series([25, 30, 35, 40, 30, 45, 50, 35, 30, 90])\nprint(sure.describe())  # n, ortalama, std (n-1), min, Q1, medyan, Q3, maks\nprint(\"varyans:\", sure.var())\n# Uygulama SPSS gibi düzeltilmiş G1 / G2 verir: scipy'de bias=False, pandas'ta .skew() / .kurt()\nprint(\"çarpıklık:\", stats.skew(sure, bias=False), \"basıklık:\", stats.kurtosis(sure, bias=False))",
     "spss": "Analyze > Descriptive Statistics > Frequencies\nVariable: sure, Statistics: Quartiles, Mean, Median, Std. deviation, Variance, Minimum, Maximum, Skewness, Kurtosis\n\nDATA LIST FREE / sure.\nBEGIN DATA\n25 30 35 40 30 45 50 35 30 90\nEND DATA.\nFREQUENCIES VARIABLES=sure\n  /FORMAT=NOTABLE\n  /NTILES=4\n  /STATISTICS=MEAN MEDIAN STDDEV VARIANCE MINIMUM MAXIMUM SKEWNESS KURTOSIS."
   },
   "alistirmalar": [
     {"soru": "Örnekteki 90 dakikalık değeri çıkarırsan ortalama ve medyan nasıl değişir?", "cevap": "Kalan 9 değerin ortalaması 320 / 9 ≈ 35,56 olur (41'den belirgin düşüş); medyan 35'te kalır. Medyan aykırı değere karşı dayanıklıdır."},
-    {"soru": "Ortalama 41, medyan 35 ise dağılımın biçimi hakkında ne söylenebilir?", "cevap": "Ortalama medyandan büyük olduğu için dağılım sağa çarpıktır; büyük değerlerde uzun bir kuyruk vardır. Pozitif çarpıklık katsayısı (1,93) bunu doğrular."},
+    {"soru": "Ortalama 41, medyan 35 ise dağılımın biçimi hakkında ne söylenebilir?", "cevap": "Ortalama medyandan büyük olduğu için dağılım sağa çarpıktır; büyük değerlerde uzun bir kuyruk vardır. Pozitif çarpıklık katsayısı (2,29) bunu doğrular."},
     {"soru": "Varyans 354,44 ise standart sapma kaçtır ve hangi birimdedir?", "cevap": "s = √354,44 ≈ 18,83 dakika. Varyansın birimi dakika², standart sapmanınki verinin kendi birimi olan dakikadır."}
   ],
   "ileri": [
-    "Uygulama çarpıklık ve basıklığı yanlılığı düzeltilmemiş g₁ ve g₂ olarak verir (scipy'nin varsayılanı). SPSS, Excel ve pandas düzeltilmiş G₁ ve G₂'yi raporlar; örnekte bunlar 2,29 ve 5,88'dir. Küçük örneklemlerde fark büyüktür, rapor ederken hangisini kullandığını belirt.",
+    "Uygulama çarpıklık ve basıklığı SPSS, Excel ve pandas gibi örneklem düzeltmeli G₁ ve G₂ olarak verir. scipy'nin varsayılanı (bias=True) ve bazı kitaplar düzeltilmemiş g₁ ve g₂'yi kullanır; örnekte bunlar 1,93 ve 2,78'dir. Küçük örneklemlerde fark büyüktür, rapor ederken hangisini kullandığını belirt.",
     "Çeyrekleri hesaplamanın birden çok yöntemi vardır. Uygulama R'nin type 7 yöntemini kullanır; SPSS varsayılan olarak ağırlıklı ortalama (type 6) kullanır ve örnekte Q3 = 46,25 bulur. Küçük örneklemlerde farklı programların farklı çeyrek vermesi normaldir.",
     "Ortalamanın standart hatası SE = s / √n ile bulunur; örnekte 18,83 / √10 ≈ 5,95 dakika. Bu, ortalamanın örneklemden örnekleme ne kadar değişeceğini gösterir.",
     "Birden fazla sütun seçildiğinde her sütun kendi geçerli değerleriyle ayrı özetlenir; bir sütundaki boş hücre diğer sütunun hesabını etkilemez."
