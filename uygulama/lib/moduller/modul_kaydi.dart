@@ -8,6 +8,7 @@ import 'grafik_studyosu/grafik_studyosu.dart';
 import 'hesaplayicilar/hesaplayicilar_ekrani.dart';
 import 'kod_lab/kod_lab_ekrani.dart';
 import 'kutuphane/kutuphane_ekrani.dart';
+import 'makine_ogrenmesi/ml_ekrani.dart';
 import 'rapor/rapor_merkezi.dart';
 import 'simulasyon/simulasyon_ekrani.dart';
 
@@ -120,6 +121,14 @@ final List<Modul> moduller = [
     ikon: Icons.code,
     renk: kodLabRengi,
     ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const KodLabEkrani())),
+  ),
+  Modul(
+    kimlik: 'ml',
+    ad: 'Makine Öğrenmesi',
+    aciklama: 'Lojistik regresyon, kümeleme, karar ağacı, PCA',
+    ikon: Icons.hub_outlined,
+    renk: mlRengi,
+    ac: (c) => Navigator.push(c, MaterialPageRoute(builder: (_) => const MlEkrani())),
   ),
 ];
 

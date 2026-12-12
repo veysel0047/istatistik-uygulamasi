@@ -124,6 +124,13 @@ void main() {
     await t.pumpWidget(MaterialApp(theme: Tema.acik, home: KodEkrani(kodSablonu('regresyon')!, key: UniqueKey())));
     await t.pumpAndSettle();
     expect(find.textContaining('lm(`x` ~ `y y`'), findsOneWidget);
+    // Çipi kaldırıp yeniden seçmek (eski hata: ".." önceliği yüzünden seçim hep siliniyordu).
+    await t.tap(find.widgetWithText(FilterChip, 'y y'));
+    await t.pumpAndSettle();
+    expect(find.text('"Bağımsız (X)" için en az 1 sütun seç'), findsOneWidget);
+    await t.tap(find.widgetWithText(FilterChip, 'y y'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('lm(`x` ~ `y y`'), findsOneWidget);
     await t.tap(find.text('SPSS'));
     await t.pumpAndSettle();
     expect(find.textContaining('/DEPENDENT x'), findsOneWidget);

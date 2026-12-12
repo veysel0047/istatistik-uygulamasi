@@ -455,7 +455,7 @@ Map<String, dynamic> _korelasyon(Veri veri, String x, String y, String yontem, d
 }
 
 /// Simetrik pozitif tanımlı olmayabilecek kare matrisin tersi (Gauss-Jordan, kısmi pivot).
-List<List<double>> _ters(List<List<double>> a) {
+List<List<double>> matrisTersi(List<List<double>> a) {
   final n = a.length;
   final m = [
     for (var i = 0; i < n; i++) [...a[i], for (var j = 0; j < n; j++) i == j ? 1.0 : 0.0],
@@ -497,7 +497,7 @@ Map<String, dynamic> _regresyon(Veri veri, String y, List<String> x) {
   final Y = [for (final s in df) s[yi] as double];
   final xtx = List.generate(k, (i) => List.generate(k, (j) => _toplam([for (final r in X) r[i] * r[j]])));
   final xty = List.generate(k, (i) => _toplam([for (var r = 0; r < n; r++) X[r][i] * Y[r]]));
-  final inv = _ters(xtx);
+  final inv = matrisTersi(xtx);
   final beta = List.generate(k, (i) => _toplam([for (var j = 0; j < k; j++) inv[i][j] * xty[j]]));
   final artik = [for (var r = 0; r < n; r++) Y[r] - _toplam([for (var j = 0; j < k; j++) X[r][j] * beta[j]])];
   final ssr = _toplam(artik.map((e) => e * e));

@@ -153,7 +153,7 @@ class _KodEkraniState extends State<KodEkrani> {
               FilterChip(
                 label: Text(s),
                 selected: secili.contains(s),
-                onSelected: (v) => setState(() => _degerler[p.ad] = v ? [...secili, s] : [...secili]..remove(s)),
+                onSelected: (v) => setState(() => _degerler[p.ad] = v ? [...secili, s] : [for (final e in secili) if (e != s) e]),
               ),
           ]),
         );

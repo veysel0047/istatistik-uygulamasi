@@ -271,7 +271,13 @@ Her aşamanın sonunda: `flutter analyze` temiz, tüm testler geçer, tarayıcı
    - Test: `test/asistan_test.dart` (bütün cevap yolları geçerli bir öneriyle biter ve her bağlantı çözülür, tipik senaryolar, 360 dp akış), `test/kod_lab_test.dart` (her şablon her dilde, CSV gidiş-dönüş, **üretilen 19 Python kodu sunucu ortamında çalıştırılır; 8 analizde istatistik uygulamanın sonucuyla aynı**, 360 dp ekran).
    - **Doğrulanmadı:** R ve SPSS kodları bu makinede çalıştırılamadı (R ve SPSS kurulu değil); sözdizimi yöntem sayfalarındaki örneklerle aynı kalıpta. Kurala dayalı öneriler ders kitabı kurallarıdır, araştırmacının yargısının yerini tutmaz.
    - Kapsam dışı: LLM sohbeti (K2), kod çalıştırma (K3), tekrarlı ölçümler ve Friedman şablonu.
-9. **Makine Öğrenmesi** — lojistik regresyon, k-ortalamalar, karar ağacı, PCA (sunucuda scikit-learn; kullanıcı onayıyla).
+9. **Makine Öğrenmesi** ✅ (12.12.2026) — lojistik regresyon, k-ortalamalar, karar ağacı, PCA.
+   - **Karar değişikliği (12.12.2026, kullanıcı onayıyla):** planda sunucuda scikit-learn vardı; bunun yerine dört yöntem de telefonda saf Dart ile hesaplanır. Veri cihazdan çıkmaz, internetsiz çalışır, sunucuya yeni paket ve deploy gerekmez.
+   - `cekirdek/hesap/makine_ogrenmesi.dart`: lojistik regresyon (Newton-Raphson; B, SH, z, p, odds oranı, model χ², McFadden R², karmaşıklık matrisi; tam ayrışmada anlaşılır hata), k-ortalamalar (k-means++ başlangıç, 10 deneme, sabit tohumla tekrarlanabilir; dirsek grafiği için k = 1…8), karar ağacı (CART, Gini, derinlik ve yaprak sınırı, değişken önemi), PCA (Jacobi özayrışımı, korelasyon ya da kovaryans matrisi, yükler, puanlar).
+   - `moduller/makine_ogrenmesi/`: yöntem listesi ve dört ekran (sütun seçimi, parametreler, özet, tablolar, küme saçılımı, dirsek, yamaç grafiği, kurallar, değişken önemi). Renkler renk körlüğüne dayanıklı paletten.
+   - Test: `test/ml/makine_ogrenmesi_test.dart` sonuçları statsmodels Logit (katsayı ve SH 1e-7), numpy özayrışımı, bağımsız Python CART (ağaç yapısı birebir) ve 300 başlangıçlı Lloyd (iç kareler) ile karşılaştırır (`test/ml/ml_referans.py`); `test/ml/ml_ekrani_test.dart` 360 dp ekranlar.
+   - Bu aşamada 6h Kod Laboratuvarı'nda bir hata bulundu ve düzeltildi: çoklu sütun çiplerinde seçim hep siliniyordu (`..remove` önceliği). Regresyon testi eklendi.
+   - **Bilinen sınırlar:** doğruluk modelin kurulduğu veride ölçülür (eğitim/test ayrımı ve çapraz doğrulama yok; ekranda yazıyor). Hesaplar ana iş parçacığında; çok büyük veride Aşama 7'de isolate'e taşınacak. Kategorik bağımsız değişkenler (kukla kodlama) desteklenmiyor.
 - **Test:** her modül için hesaplama testleri + widget testleri.
 
 ### Aşama 7 — Performans, erişilebilirlik, responsive
