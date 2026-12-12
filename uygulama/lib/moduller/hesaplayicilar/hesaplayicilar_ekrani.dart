@@ -306,9 +306,13 @@ class _HesaplayiciEkraniState extends State<HesaplayiciEkrani> {
                                 // Etiket üstte, değer altta: uzun aralıklar dar ekranda taşmasın.
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                   Text(etiket, style: tt.bodyMedium?.copyWith(color: ton.onPrimaryContainer)),
-                                  SelectableText(deger,
-                                      style: tt.titleLarge?.copyWith(
-                                          color: ton.onPrimaryContainer, fontFeatures: const [FontFeature.tabularFigures()])),
+                                  // Uzun basıp kopyalama alanı en az 48 dp.
+                                  ConstrainedBox(
+                                    constraints: const BoxConstraints(minHeight: 48),
+                                    child: SelectableText(deger,
+                                        style: tt.titleLarge?.copyWith(
+                                            color: ton.onPrimaryContainer, fontFeatures: const [FontFeature.tabularFigures()])),
+                                  ),
                                 ]),
                               ),
                           ]),

@@ -78,12 +78,17 @@ Widget? grafikCiz(Map<String, dynamic> sonuc, {GrafikStili stil = const GrafikSt
       _ => null,
     };
 
-/// Başlık, eksen adları ve gösterge; grafiğin kendisi [child].
+/// Ekran okuyucuya grafiğin metin özetini verir; fl_chart çizimleri kendi başına okunmaz.
+Widget grafikEtiketi(String aciklama, Widget grafik) =>
+    Semantics(container: true, image: true, label: aciklama, child: ExcludeSemantics(child: grafik));
+
+/// Başlık, eksen adları ve gösterge; grafiğin kendisi [child], ekran okuyucu özeti [aciklama].
 class GrafikCercevesi extends StatelessWidget {
   final GrafikStili stil;
   final List<(Color, String)> gosterge;
+  final String aciklama;
   final Widget child;
-  const GrafikCercevesi({super.key, required this.stil, required this.gosterge, required this.child});
+  const GrafikCercevesi({super.key, required this.stil, required this.gosterge, required this.aciklama, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +104,7 @@ class GrafikCercevesi extends StatelessWidget {
       Expanded(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (stil.yAdi.isNotEmpty) RotatedBox(quarterTurns: 3, child: Center(child: Text(stil.yAdi, style: eksenYazisi))),
-          Expanded(child: child),
+          Expanded(child: grafikEtiketi(aciklama, child)),
         ]),
       ),
       if (stil.xAdi.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Bosluk.xs), child: Text(stil.xAdi, textAlign: TextAlign.center, style: eksenYazisi)),
@@ -119,7 +124,8 @@ class GrafikCercevesi extends StatelessWidget {
   }
 }
 
-FlGridData _izgara(GrafikStili s, {bool dikey = true}) => FlGridData(show: s.izgara, drawVerticalLine: dikey);
+FlGridData _izgara(GrafikStili s, {bool dikey = true, double? x, double? y}) =>
+    FlGridData(show: s.izgara, drawVerticalLine: dikey, verticalInterval: x, horizontalInterval: y);
 
 class HistogramGrafigi extends StatelessWidget {
   final Map<String, dynamic> s;
@@ -132,9 +138,16 @@ class HistogramGrafigi extends StatelessWidget {
     final sayilar = (s['sayilar'] as List).cast<num>();
     final sinir = (s['sinirlar'] as List).map((e) => (e as num).toDouble()).toList();
     final renk = stil.renk ?? Theme.of(context).colorScheme.primary;
+    final b = SonucEkrani.bicim;
+    var tepe = 0;
+    for (var i = 1; i < sayilar.length; i++) {
+      if (sayilar[i] > sayilar[tepe]) tepe = i;
+    }
     return GrafikCercevesi(
       stil: stil,
       gosterge: [(renk, 'Frekans')],
+      aciklama: 'Histogram: ${sayilar.fold<num>(0, (a, e) => a + e)} gözlem, ${sayilar.length} sınıf, '
+          '${b(sinir.first)} ile ${b(sinir.last)} arası. En kalabalık sınıf ${b(sinir[tepe])}–${b(sinir[tepe + 1])}: ${sayilar[tepe]} gözlem.',
       child: BarChart(
         transformationConfig: FlTransformationConfig(
           // Çubuk grafikte fl_chart yalnız yatay yakınlaştırmaya izin verir.
@@ -212,12 +225,17 @@ class SacilimGrafigi extends StatelessWidget {
     final minY = ys.reduce(math.min), maxY = ys.reduce(math.max);
     // Uçtaki noktalar kenarda yarım kırpılmasın diye %5 pay.
     double pay(double lo, double hi) => hi > lo ? (hi - lo) * .05 : 1;
+    // fl_chart'ın kendi adımı geniş ekranda (tablet) etiketleri üst üste bindiriyordu.
+    final xAdim = maxX > minX ? guzelAdim(maxX - minX) : 1.0, yAdim = maxY > minY ? guzelAdim(maxY - minY) : 1.0;
     final egim = (s['egim'] as num).toDouble(), kes = (s['kesisim'] as num).toDouble();
     final cs = Theme.of(context).colorScheme;
     final renk = stil.renk ?? cs.primary;
     return GrafikCercevesi(
       stil: stil,
       gosterge: [(renk, 'Gözlemler'), if (stil.regresyonGoster) (cs.tertiary, 'Regresyon doğrusu')],
+      aciklama: 'Saçılım grafiği: ${noktalar.length} gözlem; x ${SonucEkrani.bicim(minX)} ile ${SonucEkrani.bicim(maxX)}, '
+          'y ${SonucEkrani.bicim(minY)} ile ${SonucEkrani.bicim(maxY)} arası.'
+          '${stil.regresyonGoster ? ' Regresyon doğrusu: y = ${SonucEkrani.bicim(kes)} + ${SonucEkrani.bicim(egim)} · x.' : ''}',
       child: LineChart(
         transformationConfig: FlTransformationConfig(
           scaleAxis: yakinlastirma == null ? FlScaleAxis.none : FlScaleAxis.free,
@@ -247,14 +265,16 @@ class SacilimGrafigi extends StatelessWidget {
           minY: minY - pay(minY, maxY),
           maxY: maxY + pay(minY, maxY),
           clipData: const FlClipData.all(),
-          gridData: _izgara(stil),
+          gridData: _izgara(stil, x: xAdim, y: yAdim),
           borderData: FlBorderData(show: false),
           // Uçtaki ara değer etiketleri ("53.2") yuvarlak etiketlerin üstüne biniyordu.
-          titlesData: const FlTitlesData(
-            topTitles: AxisTitles(),
-            rightTitles: AxisTitles(),
-            leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, minIncluded: false, maxIncluded: false)),
-            bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 28, minIncluded: false, maxIncluded: false)),
+          titlesData: FlTitlesData(
+            topTitles: const AxisTitles(),
+            rightTitles: const AxisTitles(),
+            leftTitles: AxisTitles(
+                sideTitles: SideTitles(showTitles: true, reservedSize: 40, interval: yAdim, minIncluded: false, maxIncluded: false)),
+            bottomTitles: AxisTitles(
+                sideTitles: SideTitles(showTitles: true, reservedSize: 28, interval: xAdim, minIncluded: false, maxIncluded: false)),
           ),
           // Dokununca yalnız noktanın (x, y) değeri gösterilir; regresyon doğrusu için ipucu yok.
           lineTouchData: LineTouchData(
@@ -318,6 +338,11 @@ class _KutuGrafigiState extends State<KutuGrafigi> {
     return GrafikCercevesi(
       stil: widget.stil,
       gosterge: [(widget.stil.renk?.withValues(alpha: .35) ?? cs.primaryContainer, 'Çeyrekler arası (Q1–Q3)'), (cs.error, 'Aykırı değer')],
+      aciklama: 'Kutu grafiği. ${[
+        for (final k in kutular)
+          '${k['sutun']}: alt bıyık ${b(k['alt_biyik'])}, Q1 ${b(k['q1'])}, medyan ${b(k['medyan'])}, '
+              'Q3 ${b(k['q3'])}, üst bıyık ${b(k['ust_biyik'])}, ${(k['aykirilar'] as List).length} aykırı değer'
+      ].join('. ')}.',
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(child: ClipRect(child: cizim)),
         if (secili != null)

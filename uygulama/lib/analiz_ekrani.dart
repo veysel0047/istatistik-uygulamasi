@@ -7,6 +7,7 @@ import 'cekirdek/bilesenler/bolum_basligi.dart';
 import 'cekirdek/bilesenler/durumlar.dart';
 import 'cekirdek/depolama/veri_deposu.dart';
 import 'cekirdek/hesap/analizler.dart';
+import 'cekirdek/hesap/arka_plan.dart';
 import 'cekirdek/rapor/apa.dart';
 import 'cekirdek/tasarim/tokenlar.dart';
 import 'kabuk.dart';
@@ -141,8 +142,22 @@ class AnalizFormu extends StatefulWidget {
   State<AnalizFormu> createState() => _AnalizFormuState();
 }
 
+/// Analiz ve APA raporu; büyük veride ayrı isolate'te çalışır.
+({Map<String, dynamic> sonuc, Map<String, dynamic>? rapor}) _analizIsi(
+    ({String ad, String baslik, Map<String, List<dynamic>> veri, Map<String, dynamic> p}) m) {
+  final sonuc = hesapla(m.ad, m.veri, m.p);
+  Map<String, dynamic>? rapor;
+  try {
+    rapor = apaRaporu(m.ad, m.baslik, m.veri, m.p, sonuc).toJson();
+  } catch (_) {
+    // Rapor üretilemezse (ör. NaN içeren sonuç) analiz yine gösterilir; yalnız Rapor Merkezi'nde yer almaz.
+  }
+  return (sonuc: sonuc, rapor: rapor);
+}
+
 class _AnalizFormuState extends State<AnalizFormu> {
   final Map<String, dynamic> degerler = {};
+  var _calisiyor = false;
 
   List<Map<String, dynamic>> get parametreler =>
       (widget.tanim['parametreler'] as List).cast<Map<String, dynamic>>();
@@ -168,7 +183,7 @@ class _AnalizFormuState extends State<AnalizFormu> {
     }
   }
 
-  void _calistir() {
+  Future<void> _calistir() async {
     for (final p in parametreler) {
       if (p['tur'] == 'sutunlar' && (degerler[p['ad']] as List).isEmpty) {
         ScaffoldMessenger.of(context)
@@ -178,21 +193,21 @@ class _AnalizFormuState extends State<AnalizFormu> {
     }
     HapticFeedback.lightImpact();
     final ad = widget.tanim['ad'] as String, baslik = widget.tanim['baslik'] as String;
-    final Map<String, dynamic> sonuc;
+    setState(() => _calisiyor = true);
+    final ({Map<String, dynamic> sonuc, Map<String, dynamic>? rapor}) r;
     try {
-      sonuc = hesapla(ad, widget.veri, degerler);
+      r = await arkaPlanda(_analizIsi, (ad: ad, baslik: baslik, veri: widget.veri, p: Map.of(degerler)),
+          satir: satirSayisi(widget.veri));
     } on AnalizHatasi catch (e) {
+      if (!mounted) return;
+      setState(() => _calisiyor = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.mesaj)));
       return;
     }
-    Map<String, dynamic>? rapor;
-    try {
-      rapor = apaRaporu(ad, baslik, widget.veri, degerler, sonuc).toJson();
-    } catch (_) {
-      // Rapor üretilemezse (ör. NaN içeren sonuç) analiz yine gösterilir; yalnız Rapor Merkezi'nde yer almaz.
-    }
-    Tercihler.ornek.kullanildi(ad, baslik, sonuc: sonuc, rapor: rapor);
-    Navigator.push(context, MaterialPageRoute(builder: (_) => SonucEkrani(baslik: baslik, sonuc: sonuc)));
+    if (!mounted) return;
+    setState(() => _calisiyor = false);
+    Tercihler.ornek.kullanildi(ad, baslik, sonuc: r.sonuc, rapor: r.rapor);
+    Navigator.push(context, MaterialPageRoute(builder: (_) => SonucEkrani(baslik: baslik, sonuc: r.sonuc)));
   }
 
   Widget _alan(Map<String, dynamic> p) {
@@ -261,9 +276,11 @@ class _AnalizFormuState extends State<AnalizFormu> {
         const SizedBox(height: 16),
         for (final p in parametreler) Padding(padding: const EdgeInsets.only(bottom: 16), child: _alan(p)),
         FilledButton.icon(
-          onPressed: _calistir,
-          icon: const Icon(Icons.play_arrow),
-          label: const Text('Hesapla'),
+          onPressed: _calisiyor ? null : _calistir,
+          icon: _calisiyor
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.play_arrow),
+          label: Text(_calisiyor ? 'Hesaplanıyor…' : 'Hesapla'),
         ),
         const SizedBox(height: Bosluk.s),
         Text('Hesap bu cihazda yapılır; veri hiçbir yere gönderilmez.',

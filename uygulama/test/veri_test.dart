@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istatistik_app/analiz_ekrani.dart';
 import 'package:istatistik_app/cekirdek/depolama/csv_okuyucu.dart';
 import 'package:istatistik_app/cekirdek/depolama/veri_deposu.dart';
+import 'package:istatistik_app/cekirdek/depolama/yedek.dart';
 import 'package:istatistik_app/cekirdek/hesap/analizler.dart';
 import 'package:istatistik_app/kabuk.dart';
 import 'package:istatistik_app/main.dart';
@@ -44,9 +48,47 @@ void main() {
   group('veri deposu', () {
     test('değişiklikler kaydedilir ve yeniden açılınca geri gelir', () async {
       VeriDeposu.ornek.ekle({'x': [1, 2.5, null, 'E']});
-      await Future<void>.delayed(Duration.zero);
+      await VeriDeposu.ornek.kaydedildi;
       await VeriDeposu.ornek.yukle();
       expect(VeriDeposu.ornek.veri, {'x': [1, 2.5, null, 'E']});
+    });
+
+    test('telefonda dosyaya yazar, eski kaydı taşır; arka arkaya değişiklikte son hâl kalır', () async {
+      final klasor = Directory.systemTemp.createTempSync('veri');
+      final eski = VeriDeposu.klasor;
+      VeriDeposu.klasor = () async => klasor.path;
+      addTearDown(() {
+        VeriDeposu.klasor = eski;
+        klasor.deleteSync(recursive: true);
+      });
+      SharedPreferences.setMockInitialValues({'veri': '{"eski":[1]}'});
+      await VeriDeposu.ornek.yukle();
+      expect(VeriDeposu.ornek.veri, {'eski': [1]});
+      for (var i = 0; i < 5; i++) {
+        VeriDeposu.ornek.sutunYaz('s', [i]);
+      }
+      await VeriDeposu.ornek.kaydedildi;
+      expect(jsonDecode(File('${klasor.path}/veri.json').readAsStringSync()), {'eski': [1], 's': [4]});
+      expect((await SharedPreferences.getInstance()).getString('veri'), isNull);
+      expect(VeriDeposu.ornek.kayitHatasi, isNull);
+      // Yedek, dosyadaki veriyi de içerir ve geri yüklenince dosyaya yazılır.
+      final yedek = await yedekOlustur();
+      VeriDeposu.ornek.temizle();
+      await yedektenYukle(yedek);
+      expect(VeriDeposu.ornek.veri, {'eski': [1], 's': [4]});
+      expect(jsonDecode(File('${klasor.path}/veri.json').readAsStringSync()), {'eski': [1], 's': [4]});
+    });
+
+    test('kaydedilemezse kullanıcıya söylenir', () async {
+      final eski = VeriDeposu.klasor;
+      VeriDeposu.klasor = () async => '/olmayan/klasor/burada';
+      addTearDown(() {
+        VeriDeposu.klasor = eski;
+        VeriDeposu.ornek.kayitHatasi = null;
+      });
+      VeriDeposu.ornek.ekle({'x': [1]});
+      await VeriDeposu.ornek.kaydedildi;
+      expect(VeriDeposu.ornek.kayitHatasi, contains('kaydedilemedi'));
     });
 
     test('tümünü sil geri alınabilir, sütun sırası korunur', () {

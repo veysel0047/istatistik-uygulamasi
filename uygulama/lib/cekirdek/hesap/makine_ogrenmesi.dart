@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'analizler.dart' show AnalizHatasi, Veri, matrisTersi;
+import 'arka_plan.dart' show buyukVeriEsigi;
 import 'dagilimlar.dart' show kiKareUst, normalUst;
 
 /// Seçilen sütunlarda eksiği olmayan satırlar. [sayisal] sütunlar sayı olmalı.
@@ -217,7 +218,9 @@ KOrtalamalarSonuc kOrtalamalar(Veri veri, List<String> sutunlar, int k,
   final x = standartla ? _standartla(d.x, sutunlar) : d.x;
   final rnd = math.Random(tohum);
   ({List<int> e, List<List<double>> m, double ic})? enIyi;
-  for (var t = 0; t < deneme; t++) {
+  // Büyük veride k-means++ başlangıcı zaten iyi; 10 deneme saniyeler sürer, 3 yeter.
+  final denemeSayisi = n > buyukVeriEsigi ? math.min(deneme, 3) : deneme;
+  for (var t = 0; t < denemeSayisi; t++) {
     // k-means++: her yeni merkez, en yakın merkeze uzaklığın karesiyle orantılı olasılıkla seçilir.
     final m = [List.of(x[rnd.nextInt(n)])];
     final en = [for (final r in x) _uzaklik2(r, m[0])];
@@ -237,23 +240,37 @@ KOrtalamalarSonuc kOrtalamalar(Veri veri, List<String> sutunlar, int k,
         en[r] = math.min(en[r], _uzaklik2(x[r], m.last));
       }
     }
-    var e = List.filled(n, -1);
+    // Lloyd: her turda tek geçişte atama, tek geçişte merkez toplamları (100 000 satırda önemli).
+    final p = x[0].length;
+    final e = List.filled(n, -1), say = List.filled(k, 0), top = List.filled(k * p, 0.0);
     for (var iter = 0; iter < 300; iter++) {
-      final yeni = [
-        for (final r in x)
-          () {
-            var b = 0;
-            for (var c = 1; c < k; c++) {
-              if (_uzaklik2(r, m[c]) < _uzaklik2(r, m[b])) b = c;
-            }
-            return b;
-          }(),
-      ];
-      final degisti = !_ayni(yeni, e);
-      e = yeni;
+      var degisti = false;
+      for (var r = 0; r < n; r++) {
+        final xr = x[r];
+        var b = 0, bd = _uzaklik2(xr, m[0]);
+        for (var c = 1; c < k; c++) {
+          final dc = _uzaklik2(xr, m[c]);
+          if (dc < bd) {
+            b = c;
+            bd = dc;
+          }
+        }
+        if (e[r] != b) {
+          e[r] = b;
+          degisti = true;
+        }
+      }
+      say.fillRange(0, k, 0);
+      top.fillRange(0, k * p, 0.0);
+      for (var r = 0; r < n; r++) {
+        final c = e[r], xr = x[r];
+        say[c]++;
+        for (var j = 0; j < p; j++) {
+          top[c * p + j] += xr[j];
+        }
+      }
       for (var c = 0; c < k; c++) {
-        final uyeler = [for (var r = 0; r < n; r++) if (e[r] == c) x[r]];
-        if (uyeler.isEmpty) {
+        if (say[c] == 0) {
           // Boş küme: merkezine en uzak noktayı yeni merkez yap.
           var uzak = 0;
           for (var r = 1; r < n; r++) {
@@ -261,7 +278,7 @@ KOrtalamalarSonuc kOrtalamalar(Veri veri, List<String> sutunlar, int k,
           }
           m[c] = List.of(x[uzak]);
         } else {
-          m[c] = _ortalamalar(uyeler);
+          m[c] = [for (var j = 0; j < p; j++) top[c * p + j] / say[c]];
         }
       }
       if (!degisti) break;
@@ -288,18 +305,19 @@ KOrtalamalarSonuc kOrtalamalar(Veri veri, List<String> sutunlar, int k,
   );
 }
 
-bool _ayni(List<int> a, List<int> b) {
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
-}
-
 /// Dirsek yöntemi: k = 1…[enCok] için küme içi kareler toplamı.
-List<double> dirsek(Veri veri, List<String> sutunlar, {int enCok = 8, bool standartla = true}) {
-  final n = _satirlar(veri, sutunlar).x.length;
+/// [orneklem]den büyük veride sabit tohumla seçilen bu kadar satır kullanılır: eğrinin biçimi için yeterli,
+/// 100 000 satırda onlarca saniye kazandırır.
+List<double> dirsek(Veri veri, List<String> sutunlar, {int enCok = 8, bool standartla = true, int orneklem = 5000}) {
+  final d = _satirlar(veri, sutunlar);
+  var v = veri;
+  if (d.x.length > orneklem) {
+    final secilen = (List.of(d.satirlar)..shuffle(math.Random(1))).take(orneklem).toList()..sort();
+    v = {for (final s in sutunlar) s: [for (final i in secilen) veri[s]![i]]};
+  }
+  final n = math.min(d.x.length, orneklem);
   return [
-    for (var k = 1; k <= math.min(enCok, n); k++) kOrtalamalar(veri, sutunlar, k, standartla: standartla, deneme: 5).icKareler,
+    for (var k = 1; k <= math.min(enCok, n); k++) kOrtalamalar(v, sutunlar, k, standartla: standartla, deneme: 3).icKareler,
   ];
 }
 

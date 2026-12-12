@@ -14,9 +14,9 @@ class BolumBasligi extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(left: Bosluk.xs, bottom: Bosluk.s),
-      child: Row(children: [
-        Expanded(
-          child: Semantics(
+      // Wrap: büyük yazıda sağdaki düğme sığmazsa alt satıra iner, taşmaz.
+      child: Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Semantics(
             header: true,
             child: Text(
               baslik,
@@ -26,7 +26,6 @@ class BolumBasligi extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-          ),
         ),
         ?sag,
       ]),

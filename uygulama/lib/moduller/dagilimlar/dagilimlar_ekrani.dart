@@ -164,6 +164,7 @@ class _DagilimlarEkraniState extends State<DagilimlarEkrani> {
               const BolumBasligi('HESAP'),
               DropdownButtonFormField<Hesap>(
                 initialValue: _hesap,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Ne hesaplansın?'),
                 items: [for (final h in Hesap.values) DropdownMenuItem(value: h, child: Text(h.ad))],
                 onChanged: (h) => setState(() => _hesap = h!),

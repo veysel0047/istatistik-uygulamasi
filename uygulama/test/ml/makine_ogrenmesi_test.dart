@@ -105,5 +105,5 @@ void main() {
     expect(jsonEncode(yaz(a.kok)), jsonEncode(ref['agac']));
     expect(a.onem.reduce((x, y) => x + y), closeTo(1, 1e-12));
     expect(a.dogruluk, greaterThan(.7));
-  }, skip: python.existsSync() ? false : 'sunucu/.venv yok');
+  }, timeout: const Timeout(Duration(minutes: 2)), skip: python.existsSync() ? false : 'sunucu/.venv yok');
 }

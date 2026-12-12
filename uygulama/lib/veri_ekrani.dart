@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
@@ -68,7 +69,9 @@ Future<void> dosyadanYukle(BuildContext context, {ValueNotifier<bool>? yukleniyo
     final baytlar = await dosya.readAsBytes();
     final yeni = sunucuda
         ? await Api.dosyaYukle(dosya.name, baytlar)
-        : csvOku(utf8.decode(baytlar, allowMalformed: true));
+        : baytlar.length > 1 << 20
+            ? await compute(_csvCoz, baytlar) // büyük dosyada arayüz donmasın
+            : _csvCoz(baytlar);
     _depo.ekle(yeni);
     mesajci.showSnackBar(SnackBar(content: Text('${yeni.length} sütun yüklendi')));
   } catch (e) {
@@ -165,6 +168,17 @@ class _VeriEkraniState extends State<VeriEkrani> {
                 ),
               ]),
             ),
+            if (_depo.kayitHatasi case final h?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                child: Card(
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  child: ListTile(
+                    leading: Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.onErrorContainer),
+                    title: Text(h, style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer)),
+                  ),
+                ),
+              ),
             if (veri.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
@@ -223,3 +237,5 @@ class _VeriEkraniState extends State<VeriEkrani> {
     );
   }
 }
+
+Map<String, List<dynamic>> _csvCoz(List<int> baytlar) => csvOku(utf8.decode(baytlar, allowMalformed: true));

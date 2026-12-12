@@ -72,8 +72,9 @@ class _TabloGorunumuState extends State<TabloGorunumu> {
               scrollDirection: Axis.horizontal,
               child: DataTable(
                 headingRowHeight: 40,
-                dataRowMinHeight: 36,
-                dataRowMaxHeight: 40,
+                // Hücreye dokunup düzenleniyor: satır en az 48 dp (dokunma alanı).
+                dataRowMinHeight: 48,
+                dataRowMaxHeight: 48,
                 columnSpacing: Bosluk.xl,
                 horizontalMargin: Bosluk.m,
                 columns: [
@@ -98,22 +99,23 @@ class _TabloGorunumuState extends State<TabloGorunumu> {
             ),
           ),
           const SizedBox(height: Bosluk.s),
-          Row(children: [
+          // Wrap: büyük veride sayfa yazısı uzar; dar ekranda sayfa düğmeleri alt satıra iner.
+          Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
             OutlinedButton.icon(onPressed: _satirEkle, icon: const Icon(Icons.add), label: const Text('Satır ekle')),
-            const Spacer(),
-            if (sayfaSayisi > 1) ...[
-              IconButton(
-                tooltip: 'Önceki sayfa',
-                onPressed: sayfa == 0 ? null : () => setState(() => _sayfa = sayfa - 1),
-                icon: const Icon(Icons.chevron_left),
-              ),
-              Text('${bas + 1}–$son / $n'),
-              IconButton(
-                tooltip: 'Sonraki sayfa',
-                onPressed: sayfa >= sayfaSayisi - 1 ? null : () => setState(() => _sayfa = sayfa + 1),
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
+            if (sayfaSayisi > 1)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                IconButton(
+                  tooltip: 'Önceki sayfa',
+                  onPressed: sayfa == 0 ? null : () => setState(() => _sayfa = sayfa - 1),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Text('${bas + 1}–$son / $n'),
+                IconButton(
+                  tooltip: 'Sonraki sayfa',
+                  onPressed: sayfa >= sayfaSayisi - 1 ? null : () => setState(() => _sayfa = sayfa + 1),
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ]),
           ]),
         ]);
       },

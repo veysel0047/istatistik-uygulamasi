@@ -1,13 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/foundation.dart' show ComputeCallback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../cekirdek/bilesenler/bolum_basligi.dart';
 import '../../cekirdek/bilesenler/durumlar.dart';
 import '../../cekirdek/bilesenler/modul_karti.dart';
 import '../../cekirdek/depolama/veri_deposu.dart';
-import '../../cekirdek/hesap/analizler.dart' show AnalizHatasi;
+import '../../cekirdek/grafik/grafik_cizimleri.dart' show grafikEtiketi;
+import '../../cekirdek/hesap/analizler.dart' show AnalizHatasi, Veri;
+import '../../cekirdek/hesap/arka_plan.dart';
 import '../../cekirdek/hesap/makine_ogrenmesi.dart';
 import '../../cekirdek/rapor/apa.dart' show pDegeri, sayi, sifirsiz;
 import '../../cekirdek/tasarim/tokenlar.dart';
@@ -103,9 +106,11 @@ class _YontemIskeleti extends StatelessWidget {
   final String baslik;
   final List<Widget> form;
   final VoidCallback? calistir;
+  final bool calisiyor;
   final String? hata;
   final List<Widget> sonuc;
-  const _YontemIskeleti({required this.baslik, required this.form, required this.calistir, this.hata, this.sonuc = const []});
+  const _YontemIskeleti(
+      {required this.baslik, required this.form, required this.calistir, this.calisiyor = false, this.hata, this.sonuc = const []});
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +135,13 @@ class _YontemIskeleti extends StatelessWidget {
       appBar: AppBar(title: Text(baslik)),
       body: _Govde([
         for (final f in form) Padding(padding: const EdgeInsets.only(bottom: Bosluk.m), child: f),
-        FilledButton.icon(onPressed: calistir, icon: const Icon(Icons.play_arrow), label: const Text('Modeli kur')),
+        FilledButton.icon(
+          onPressed: calisiyor ? null : calistir,
+          icon: calisiyor
+              ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.play_arrow),
+          label: Text(calisiyor ? 'Hesaplanıyor…' : 'Modeli kur'),
+        ),
         const SizedBox(height: Bosluk.l),
         if (hata != null) HataDurumu(mesaj: hata!),
         ...sonuc,
@@ -138,6 +149,40 @@ class _YontemIskeleti extends StatelessWidget {
     );
   }
 }
+
+/// Model kurma: büyük veride ayrı isolate'te; hata ve "çalışıyor" durumu.
+mixin _Calistirici<W extends StatefulWidget> on State<W> {
+  String? hata;
+  var calisiyor = false;
+
+  Future<void> kos<M, R>(ComputeCallback<M, R> gorev, M mesaj, void Function(R?) yaz) async {
+    setState(() => calisiyor = true);
+    try {
+      final r = await arkaPlanda(gorev, mesaj, satir: satirSayisi(VeriDeposu.ornek.veri));
+      if (mounted) {
+        setState(() {
+          calisiyor = false;
+          hata = null;
+          yaz(r);
+        });
+      }
+    } on AnalizHatasi catch (e) {
+      if (mounted) {
+        setState(() {
+          calisiyor = false;
+          hata = e.mesaj;
+          yaz(null);
+        });
+      }
+    }
+  }
+}
+
+LojistikSonuc _lojistikIsi((Veri, String, List<String>) m) => lojistikRegresyon(m.$1, m.$2, m.$3);
+(KOrtalamalarSonuc, List<double>) _kOrtIsi((Veri, List<String>, int, bool) m) =>
+    (kOrtalamalar(m.$1, m.$2, m.$3, standartla: m.$4), dirsek(m.$1, m.$2, standartla: m.$4));
+AgacSonuc _agacIsi((Veri, String, List<String>, int, int) m) => kararAgaci(m.$1, m.$2, m.$3, enDerin: m.$4, enAzYaprak: m.$5);
+PcaSonuc _pcaIsi((Veri, List<String>, bool) m) => pca(m.$1, m.$2, standartla: m.$3);
 
 class _SutunSec extends StatelessWidget {
   final String etiket;
@@ -261,7 +306,9 @@ Widget _sacilim(List<(double, double, int)> noktalar, String xAdi, String yAdi) 
   return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     SizedBox(
       height: 260,
-      child: ScatterChart(ScatterChartData(
+      child: grafikEtiketi('Saçılım grafiği: ${noktalar.length} nokta'
+          '${noktalar.map((p) => p.$3).toSet().length > 1 ? ', ${noktalar.map((p) => p.$3).toSet().length} küme' : ''}; '
+          '$xAdi ${sayi(minX)} ile ${sayi(maxX)}, $yAdi ${sayi(minY)} ile ${sayi(maxY)} arası.', ScatterChart(ScatterChartData(
         scatterSpots: [
           for (final (x, y, k) in noktalar)
             ScatterSpot(x, y, dotPainter: FlDotCirclePainter(radius: 4, color: _kumeRenkleri[k % _kumeRenkleri.length])),
@@ -278,7 +325,7 @@ Widget _sacilim(List<(double, double, int)> noktalar, String xAdi, String yAdi) 
           leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, minIncluded: false, maxIncluded: false)),
           bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 28, minIncluded: false, maxIncluded: false)),
         ),
-      )),
+      ))),
     ),
     Center(child: Text('Yatay: $xAdi   Dikey: $yAdi')),
   ]);
@@ -293,11 +340,10 @@ class LojistikEkrani extends StatefulWidget {
   State<LojistikEkrani> createState() => _LojistikEkraniState();
 }
 
-class _LojistikEkraniState extends State<LojistikEkrani> {
+class _LojistikEkraniState extends State<LojistikEkrani> with _Calistirici {
   final _veri = VeriDeposu.ornek.veri;
   String? _y;
   var _x = <String>[];
-  String? _hata;
   LojistikSonuc? _s;
 
   @override
@@ -314,16 +360,9 @@ class _LojistikEkraniState extends State<LojistikEkrani> {
       ],
       calistir: _y == null || _x.isEmpty
           ? null
-          : () => setState(() {
-                try {
-                  _s = lojistikRegresyon(_veri, _y!, _x);
-                  _hata = null;
-                } on AnalizHatasi catch (e) {
-                  _s = null;
-                  _hata = e.mesaj;
-                }
-              }),
-      hata: _hata,
+          : () => kos(_lojistikIsi, (_veri, _y!, _x), (r) => _s = r),
+      calisiyor: calisiyor,
+      hata: hata,
       sonuc: s == null
           ? const []
           : [
@@ -358,12 +397,11 @@ class KOrtalamalarEkrani extends StatefulWidget {
   State<KOrtalamalarEkrani> createState() => _KOrtalamalarEkraniState();
 }
 
-class _KOrtalamalarEkraniState extends State<KOrtalamalarEkrani> {
+class _KOrtalamalarEkraniState extends State<KOrtalamalarEkrani> with _Calistirici {
   final _veri = VeriDeposu.ornek.veri;
   var _x = <String>[];
   var _k = 3;
   var _std = true;
-  String? _hata;
   KOrtalamalarSonuc? _s;
   List<double> _dirsek = const [];
 
@@ -386,17 +424,12 @@ class _KOrtalamalarEkraniState extends State<KOrtalamalarEkrani> {
       ],
       calistir: _x.isEmpty
           ? null
-          : () => setState(() {
-                try {
-                  _s = kOrtalamalar(_veri, _x, _k, standartla: _std);
-                  _dirsek = dirsek(_veri, _x, standartla: _std);
-                  _hata = null;
-                } on AnalizHatasi catch (e) {
-                  _s = null;
-                  _hata = e.mesaj;
-                }
+          : () => kos(_kOrtIsi, (_veri, _x, _k, _std), (r) {
+                _s = r?.$1;
+                _dirsek = r?.$2 ?? const [];
               }),
-      hata: _hata,
+      calisiyor: calisiyor,
+      hata: hata,
       sonuc: s == null
           ? const []
           : [
@@ -428,7 +461,8 @@ class _KOrtalamalarEkraniState extends State<KOrtalamalarEkrani> {
                 const BolumBasligi('DİRSEK GRAFİĞİ'),
                 SizedBox(
                   height: 200,
-                  child: LineChart(LineChartData(
+                  child: grafikEtiketi('Dirsek grafiği, küme sayısına göre iç kareler toplamı: '
+                      '${[for (final (i, v) in _dirsek.indexed) 'k = ${i + 1}: ${sayi(v)}'].join(', ')}.', LineChart(LineChartData(
                     minX: 1,
                     maxX: _dirsek.length.toDouble(),
                     minY: 0,
@@ -449,7 +483,7 @@ class _KOrtalamalarEkraniState extends State<KOrtalamalarEkrani> {
                         sideTitles: SideTitles(showTitles: true, interval: 1, getTitlesWidget: (v, m) => Text('${v.round()}')),
                       ),
                     ),
-                  )),
+                  ))),
                 ),
                 Text('Yatay: k, dikey: küme içi kareler toplamı. Eğrinin belirgin biçimde düzleştiği k iyi bir seçimdir.',
                     style: Theme.of(context).textTheme.bodySmall),
@@ -468,12 +502,11 @@ class KararAgaciEkrani extends StatefulWidget {
   State<KararAgaciEkrani> createState() => _KararAgaciEkraniState();
 }
 
-class _KararAgaciEkraniState extends State<KararAgaciEkrani> {
+class _KararAgaciEkraniState extends State<KararAgaciEkrani> with _Calistirici {
   final _veri = VeriDeposu.ornek.veri;
   String? _y;
   var _x = <String>[];
   var _derinlik = 3, _yaprak = 5;
-  String? _hata;
   AgacSonuc? _s;
 
   List<Widget> _dugum(AgacSonuc s, AgacDugumu d, int girinti, String kosul) {
@@ -512,16 +545,9 @@ class _KararAgaciEkraniState extends State<KararAgaciEkrani> {
       ],
       calistir: _y == null || _x.isEmpty
           ? null
-          : () => setState(() {
-                try {
-                  _s = kararAgaci(_veri, _y!, _x, enDerin: _derinlik, enAzYaprak: _yaprak);
-                  _hata = null;
-                } on AnalizHatasi catch (e) {
-                  _s = null;
-                  _hata = e.mesaj;
-                }
-              }),
-      hata: _hata,
+          : () => kos(_agacIsi, (_veri, _y!, _x, _derinlik, _yaprak), (r) => _s = r),
+      calisiyor: calisiyor,
+      hata: hata,
       sonuc: s == null
           ? const []
           : [
@@ -562,11 +588,10 @@ class PcaEkrani extends StatefulWidget {
   State<PcaEkrani> createState() => _PcaEkraniState();
 }
 
-class _PcaEkraniState extends State<PcaEkrani> {
+class _PcaEkraniState extends State<PcaEkrani> with _Calistirici {
   final _veri = VeriDeposu.ornek.veri;
   var _x = <String>[];
   var _std = true;
-  String? _hata;
   PcaSonuc? _s;
 
   @override
@@ -587,16 +612,9 @@ class _PcaEkraniState extends State<PcaEkrani> {
       ],
       calistir: _x.length < 2
           ? null
-          : () => setState(() {
-                try {
-                  _s = pca(_veri, _x, standartla: _std);
-                  _hata = null;
-                } on AnalizHatasi catch (e) {
-                  _s = null;
-                  _hata = e.mesaj;
-                }
-              }),
-      hata: _hata,
+          : () => kos(_pcaIsi, (_veri, _x, _std), (r) => _s = r),
+      calisiyor: calisiyor,
+      hata: hata,
       sonuc: s == null
           ? const []
           : () {
@@ -614,7 +632,8 @@ class _PcaEkraniState extends State<PcaEkrani> {
                 const SizedBox(height: Bosluk.m),
                 SizedBox(
                   height: 180,
-                  child: BarChart(BarChartData(
+                  child: grafikEtiketi('Açıklanan varyans çubuk grafiği: '
+                      '${[for (final (b, o) in s.oranlar.indexed) 'BB${b + 1} ${_yuzde(o)}'].join(', ')}.', BarChart(BarChartData(
                     maxY: 100,
                     barGroups: [
                       for (final (b, o) in s.oranlar.indexed)
@@ -630,7 +649,7 @@ class _PcaEkraniState extends State<PcaEkrani> {
                         sideTitles: SideTitles(showTitles: true, getTitlesWidget: (v, m) => Text('BB${v.round()}')),
                       ),
                     ),
-                  )),
+                  ))),
                 ),
                 Text('Her bileşenin açıkladığı varyans yüzdesi (yamaç grafiği).', style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: Bosluk.m),

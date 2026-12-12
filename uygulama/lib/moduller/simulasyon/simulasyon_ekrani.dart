@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../cekirdek/bilesenler/bolum_basligi.dart';
 import '../../cekirdek/bilesenler/modul_karti.dart';
-import '../../cekirdek/grafik/grafik_cizimleri.dart' show guzelAdim;
+import '../../cekirdek/grafik/grafik_cizimleri.dart' show grafikEtiketi, guzelAdim;
 import '../../cekirdek/hesap/analizler.dart' show hesapla;
 import '../../cekirdek/hesap/simulasyon.dart';
 import '../../cekirdek/tasarim/tokenlar.dart';
@@ -187,7 +187,8 @@ class _GrafikKarti extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(padding: const EdgeInsets.only(left: Bosluk.s), child: Text(baslik, style: Theme.of(context).textTheme.titleSmall)),
             const SizedBox(height: Bosluk.s),
-            SizedBox(height: yukseklik, child: child),
+            // Ayrıntı ekrandaki açıklama metninde; ekran okuyucu grafiğin adını duyar.
+            SizedBox(height: yukseklik, child: grafikEtiketi('$baslik grafiği', child)),
           ]),
         ),
       );

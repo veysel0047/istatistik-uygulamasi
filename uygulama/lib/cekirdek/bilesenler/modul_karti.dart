@@ -47,9 +47,16 @@ class ModulKarti extends StatelessWidget {
       ],
     );
 
+    void ac() {
+      HapticFeedback.selectionClick();
+      onTap();
+    }
+
+    // excludeSemantics içteki InkWell'in dokunma eylemini de siler; ekran okuyucu için burada verilir.
     return Semantics(
       button: true,
       label: '$baslik. $aciklama',
+      onTap: ac,
       excludeSemantics: true,
       child: Material(
         color: Theme.of(context).cardTheme.color,
@@ -59,10 +66,7 @@ class ModulKarti extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
+          onTap: ac,
           child: Ink(
             decoration: BoxDecoration(
               gradient: LinearGradient(

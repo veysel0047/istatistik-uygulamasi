@@ -164,8 +164,8 @@ class _AyarlarEkraniState extends State<AyarlarEkrani> {
                           },
                           radius: 26,
                           child: Container(
-                            width: 44,
-                            height: 44,
+                            width: 48,
+                            height: 48,
                             decoration: BoxDecoration(
                               color: renk,
                               shape: BoxShape.circle,

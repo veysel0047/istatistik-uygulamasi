@@ -92,6 +92,7 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
 
   @override
   Widget build(BuildContext context) {
+    final buyukYazi = MediaQuery.textScalerOf(context).scale(10) > 15;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     return Scaffold(
@@ -139,11 +140,12 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
             _Bolum(
               baslik: 'DEĞERLER',
               sag: SegmentedButton<bool>(
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(0, 48))),
                 showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Tek tek'), icon: Icon(Icons.keyboard, size: 16)),
-                  ButtonSegment(value: true, label: Text('Toplu'), icon: Icon(Icons.content_paste, size: 16)),
+                // Büyük yazıda simgeler düşer; düğme dar ekrana sığsın.
+                segments: [
+                  ButtonSegment(value: false, label: const Text('Tek tek'), icon: buyukYazi ? null : const Icon(Icons.keyboard, size: 16)),
+                  ButtonSegment(value: true, label: const Text('Toplu'), icon: buyukYazi ? null : const Icon(Icons.content_paste, size: 16)),
                 ],
                 selected: {_topluMod},
                 onSelectionChanged: (s) => setState(() => _topluMod = s.first),
@@ -210,7 +212,8 @@ class _ElleGirisEkraniState extends State<ElleGirisEkrani> {
             child: FilledButton(
               onPressed: _ekle,
               style: FilledButton.styleFrom(padding: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
-              child: Icon(_duzenlenen != null ? Icons.check : Icons.add),
+              child: Icon(_duzenlenen != null ? Icons.check : Icons.add,
+                  semanticLabel: _duzenlenen != null ? 'Değişikliği kaydet' : 'Değeri ekle'),
             ),
           ),
         ],
